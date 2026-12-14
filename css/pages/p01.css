@@ -1,0 +1,502 @@
+/* ============================================================
+   p01.css — 首页 P01 私有样式
+   负责人：吴迪。其他成员请勿修改本文件。
+
+   布局（左右关系，不是上下关系）：
+     P01-01 导航（core.js 注入）
+     左列 P01-02 燕园楼宇地图（含玻璃搜索框）
+     右列 P01-04 滚动公告（上 1/3）+ P01-03 星标空间（下 2/3）
+     P01-05 页脚（core.js 注入）
+   ============================================================ */
+
+/* ---------- 主栅格：左地图 / 右公告+星标（铺满导航与页脚之间） ---------- */
+body[data-page="P01"] .yc-main {
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  padding: 20px 18px 8px;
+}
+.p01-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr);
+  gap: var(--yc-gap);
+  align-items: stretch;
+  flex: 1;
+  min-height: 520px;
+  height: 100%;
+  margin-bottom: 16px;
+}
+.p01-col { min-width: 0; }
+.p01-col--side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--yc-gap);
+  min-height: 0;
+}
+.p01-col--side .p01-notice { flex: 1 1 0; min-height: 0; }
+.p01-col--side .p01-star-board { flex: 2.2 1 0; min-height: 0; }
+.p01-col--side > section { min-width: 0; }
+
+/* ---------- P01-02 燕园楼宇地图 ---------- */
+/* 标题行：左三行文案，右玻璃搜索框 */
+.p01-map-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex: 0 0 auto;
+}
+.p01-map-heading-text { min-width: 0; }
+.p01-map-eyebrow {
+  display: block;
+  font-family: var(--yc-font-ui);
+  font-size: .66rem;
+  letter-spacing: 3px;
+  color: var(--yc-primary);
+  margin-bottom: 6px;
+}
+.p01-map-title {
+  margin: 0;
+  font-family: var(--yc-font);
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  line-height: 1.3;
+  color: var(--yc-text);
+}
+.p01-map-subtitle {
+  margin: 6px 0 0;
+  font-size: .75rem;
+  letter-spacing: 1px;
+  color: var(--yc-text-sub);
+}
+
+.p01-map-board {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  height: 100%;
+}
+.p01-map-stage {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 300px;
+  border-radius: var(--yc-radius);
+  overflow: hidden;
+  background: var(--yc-map-paper);
+}
+.p01-map-image {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+}
+.p01-map-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* 玻璃搜索框：位于地图标题行右侧 */
+.p01-map-search {
+  flex: 0 1 340px;
+  min-width: 220px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 14px;
+  border: 1px solid var(--yc-border-glow);
+  border-radius: var(--yc-radius);
+  background: var(--yc-glass-bg);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+          backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: var(--yc-shadow);
+}
+.p01-map-search-icon {
+  font-size: 1.15rem;
+  line-height: 1;
+  color: var(--yc-primary);
+}
+.p01-map-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--yc-text);
+  font-family: var(--yc-font-ui);
+  font-size: .9rem;
+}
+.p01-map-search input::placeholder { color: var(--yc-text-faint); }
+.p01-map-search .yc-btn { flex: 0 0 auto; }
+
+/* SVG 楼宇标注与祥云 */
+.building-label {
+  fill: var(--yc-map-label-fill);
+  stroke: var(--yc-map-label-stroke);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  paint-order: stroke;
+  font-family: var(--yc-font);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  pointer-events: none;
+  transition: opacity var(--yc-motion);
+}
+.ruyi-cloud { pointer-events: none; }
+.ruyi-cloud > g {
+  filter: drop-shadow(0 2px 4px var(--yc-overlay));
+  animation: cloudFloat 4.2s ease-in-out infinite;
+  transform-origin: center center;
+  transform-box: fill-box;
+}
+.ruyi-cloud path {
+  stroke: var(--yc-map-label-fill);
+  stroke-opacity: .65;
+  stroke-width: 1.4px;
+}
+.ruyi-cloud .big {
+  fill: var(--yc-map-label-fill);
+  font-family: var(--yc-font-ui);
+  font-size: 18px;
+  font-weight: 700;
+}
+.ruyi-cloud .sm {
+  fill: var(--yc-map-label-fill);
+  font-family: var(--yc-font-ui);
+  font-size: 9px;
+}
+.cloud-relaxed path { fill: var(--yc-status-free); }
+.cloud-medium path  { fill: var(--yc-status-booked); }
+.cloud-busy path    { fill: var(--yc-status-paused); }
+.cloud-nodata path  { fill: var(--yc-text-faint); opacity: .55; }
+
+.building-hit {
+  fill: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: opacity var(--yc-motion);
+}
+.building-hit:hover { fill: var(--yc-glow); }
+.is-dim { opacity: .22; }
+
+@keyframes cloudFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+/* 图例 */
+.p01-map-legend {
+  position: absolute;
+  left: 20px;
+  bottom: 18px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--yc-font-ui);
+  font-size: .72rem;
+  color: var(--yc-text);
+}
+.p01-map-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--yc-border-glow);
+  border-radius: 999px;
+  background: var(--yc-glass-bg);
+  -webkit-backdrop-filter: blur(6px);
+          backdrop-filter: blur(6px);
+}
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.legend-dot.free    { background: var(--yc-status-free); }
+.legend-dot.medium  { background: var(--yc-status-booked); }
+.legend-dot.crowded { background: var(--yc-status-paused); }
+.legend-dot.nodata  { background: var(--yc-text-faint); }
+
+/* ---------- P01-04 滚动公告（纵向） ---------- */
+.p01-notice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+}
+.p01-notice .yc-card-title { margin-bottom: 10px; font-size: 1.05rem; }
+.p01-notice-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--yc-border);
+  border-radius: var(--yc-radius-sm);
+  background: linear-gradient(115deg,
+    var(--yc-primary-soft) 0%,
+    var(--yc-surface) 55%,
+    var(--yc-surface-3) 100%);
+}
+.p01-notice .yc-carousel-track {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: transform .5s ease;
+}
+.p01-notice-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 14px 44px;
+  color: var(--yc-text);
+  text-decoration: none;
+}
+.p01-notice-slide:hover { text-decoration: none; color: var(--yc-text); }
+.p01-notice-label {
+  font-size: .72rem;
+  letter-spacing: 1.5px;
+  color: var(--yc-primary);
+  font-family: var(--yc-font-ui);
+  margin-bottom: 6px;
+}
+.p01-notice-title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.p01-notice-summary {
+  font-size: .82rem;
+  color: var(--yc-text-sub);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.p01-notice .yc-carousel-nav {
+  position: absolute;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  line-height: 1;
+  font-size: .9rem;
+  opacity: .75;
+}
+.p01-notice .yc-carousel-nav--prev { top: 56px; }
+.p01-notice .yc-carousel-nav--next { bottom: 48px; }
+.p01-notice .yc-carousel-nav:hover { opacity: 1; color: var(--yc-primary); }
+.p01-notice .yc-carousel-dots { justify-content: center; margin-top: 8px; }
+
+/* ---------- P01-03 星标空间（燕园星标视觉 + 项目主题） ---------- */
+.p01-star-board {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+.p01-star-panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0 auto;
+}
+.p01-star-glass {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--yc-border-glow);
+  border-radius: var(--yc-radius);
+  background: var(--yc-glass-clear);
+  -webkit-backdrop-filter: blur(10px);
+          backdrop-filter: blur(10px);
+  box-shadow: var(--yc-shadow);
+}
+.p01-star-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: .62;
+  background: var(--yc-frame-stroke);
+  -webkit-mask: url('../../assets/frame.png') center / 100% 100% no-repeat;
+          mask: url('../../assets/frame.png') center / 100% 100% no-repeat;
+}
+@supports not ((mask-image: url('../../assets/frame.png')) or (-webkit-mask-image: url('../../assets/frame.png'))) {
+  .p01-star-frame {
+    background: transparent;
+    border: 2px solid var(--yc-frame-stroke);
+    border-radius: var(--yc-radius);
+  }
+}
+.p01-star-content {
+  position: absolute;
+  inset: 12% 6% 9% 10%;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--yc-text);
+  font-family: var(--yc-font);
+}
+.p01-star-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 4px;
+  padding-left: 4px;
+}
+.p01-star-sub {
+  font-size: .72rem;
+  color: var(--yc-text-sub);
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+  padding-left: 4px;
+}
+.p01-star-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.star-item {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 52px 8px;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 4px;
+  border-bottom: 1px solid var(--yc-border);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background var(--yc-motion);
+}
+.star-item:hover { background: var(--yc-glow); text-decoration: none; }
+.star-item:last-child { border-bottom: 0; }
+.si-num {
+  font-family: var(--yc-font-ui);
+  font-size: .74rem;
+  color: var(--yc-text-faint);
+}
+.si-name {
+  font-size: .92rem;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.si-detail {
+  font-size: .68rem;
+  color: var(--yc-text-sub);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.si-count {
+  text-align: center;
+  font-family: var(--yc-font-ui);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--yc-primary);
+}
+.si-count small {
+  display: block;
+  font-size: .54rem;
+  color: var(--yc-text-sub);
+  font-weight: 400;
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; }
+.dot.free    { background: var(--yc-status-free); }
+.dot.medium  { background: var(--yc-status-booked); }
+.dot.crowded { background: var(--yc-status-paused); }
+.dot.nodata  { background: var(--yc-text-faint); }
+.p01-star-empty {
+  padding: 24px 0;
+  text-align: center;
+  font-size: .78rem;
+  color: var(--yc-text-faint);
+}
+.p01-star-empty a { color: var(--yc-primary); }
+
+/* ---------- 楼宇弹窗内的状态编辑 ---------- */
+.p01-seat-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--yc-border);
+  font-size: .85rem;
+}
+.p01-seat-row:last-child { border-bottom: 0; }
+.p01-seat-row select {
+  border: 1px solid var(--yc-border-strong);
+  border-radius: var(--yc-radius-sm);
+  padding: 4px 6px;
+  background: var(--yc-surface);
+  color: var(--yc-text);
+  font-family: var(--yc-font-ui);
+  font-size: .8rem;
+}
+.p01-modal-empty { padding: 14px 0; color: var(--yc-text-sub); font-size: .9rem; }
+
+/* ---------- 右侧玻璃化（左侧地图保持原样） ---------- */
+body[data-page="P01"] .p01-notice {
+  background: var(--yc-glass-clear);
+  border-color: var(--yc-border-glow);
+  -webkit-backdrop-filter: blur(10px);
+          backdrop-filter: blur(10px);
+}
+body[data-page="P01"] .p01-notice-viewport {
+  background: transparent;
+  border-color: var(--yc-border);
+}
+body[data-page="P01"] .p01-star-board {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 900px) {
+  .p01-layout { grid-template-columns: 1fr; }
+  .p01-col--side { flex-direction: row; flex-wrap: wrap; }
+  .p01-col--side > section.p01-notice,
+  .p01-col--side > section.p01-star-board { flex: 1 1 100%; }
+  .p01-notice { min-height: 240px; }
+  .p01-star-panel { width: min(100%, 380px); height: 390px; }
+  .p01-map-heading { flex-direction: column; align-items: stretch; gap: 12px; }
+  .p01-map-search { flex: 1 1 auto; width: 100%; }
+}
+@media (max-width: 600px) {
+  .p01-map-title { font-size: 1.25rem; }
+  .p01-map-subtitle { font-size: .68rem; }
+  .p01-map-search { padding: 6px 8px 6px 10px; }
+  .p01-map-search .yc-btn { padding: 4px 8px; }
+  .p01-map-legend { left: 8px; bottom: 8px; gap: 4px; }
+  .p01-map-legend span { font-size: .62rem; padding: 3px 6px; }
+  .building-label { font-size: 16px; stroke-width: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ruyi-cloud > g { animation: none; }
+  .p01-notice .yc-carousel-track { transition: none; }
+}

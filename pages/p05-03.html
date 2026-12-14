@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星标与偏好设置 - 云窗自习</title>
+<meta name="description" content="云窗自习星标与偏好设置：星标空间管理、主题设置与语言设置。">
+<link rel="icon" href="../favicon.ico">
+<script src="../js/intro-gate.js"></script>
+<script>(function(){try{var t=localStorage.getItem('yc-theme');t=t?JSON.parse(t):'system';document.documentElement.dataset.theme=(t==='system'||!t)?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/layout.css"><link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/pages/p05.css">
+<link rel="stylesheet" href="../css/pages/p05-03.css">
+</head>
+<body data-page="P05-03" data-base="../">
+  <div id="site-header"></div>
+<main class="yc-main yc-container">
+  <div class="p05-shell">
+    <aside class="yc-aside p05-side" aria-label="个人中心导航">
+      <div>
+        <span class="p05-side-title">个人中心</span>
+        <span class="p05-side-sub">PERSONAL CENTER</span>
+      </div>
+      <div class="p05-side-user" id="p05-side-user"></div>
+      <nav class="p05-side-nav" aria-label="个人中心二级导航">
+        <a href="p05-01.html">账号与系统</a>
+        <a href="p05-02.html">信用与记录</a>
+        <a href="p05-03.html" class="is-active" aria-current="page">星标与偏好</a>
+      </nav>
+      <p class="p05-side-note yc-hint">星标只提供快速入口，不代表持续占用座位，也不免除签到和违约规则。</p>
+    </aside>
+
+    <div class="p05-body">
+      <header class="yc-page-head">
+        <h1>星标与偏好设置</h1>
+        <p>管理星标空间，设置主题与语言偏好。</p>
+      </header>
+
+      <section data-block="P05-03-01" class="yc-card p05-row p05-rise" aria-label="星标空间管理">
+        <div class="p05-row-head">
+          <h2>星标空间管理</h2>
+          <p>快速查看当前状态并发起预约。</p>
+        </div>
+        <div class="p05-row-body">
+          <span class="p05-star-count" id="p05-star-count"></span>
+          <div id="p05-star-list"></div>
+          <div class="p05-star-add">
+            <div class="yc-field">
+              <label for="p05-star-add">添加星标空间</label>
+              <select id="p05-star-add"></select>
+            </div>
+            <button class="yc-btn yc-btn--primary" type="button" id="p05-star-add-btn">加入星标</button>
+          </div>
+          <p class="yc-hint">星标空间只提供快速入口；快捷预约提交后仍需到「空间预约」确认时段，并在开始后 30 分钟内扫码签到。</p>
+        </div>
+      </section>
+
+      <section data-block="P05-03-02" class="yc-card p05-row p05-rise" style="--pd:.06s" aria-label="主题设置">
+        <div class="p05-row-head">
+          <h2>主题设置</h2>
+          <p>浅色国画清雅，深色银河自习室。</p>
+        </div>
+        <div class="p05-row-body">
+          <div class="p05-themes">
+            <label class="p05-theme">
+              <input type="radio" name="p05-theme" value="light">
+              <span class="p05-theme-card">
+                <span class="p05-theme-preview p05-theme-preview--light" aria-hidden="true"></span>
+                <span class="p05-theme-name">浅色 · 国画清雅 <span class="p05-role-now">当前</span></span>
+                <span class="p05-theme-desc">纸色底与青蓝主色，适合白天与明亮环境。</span>
+              </span>
+            </label>
+            <label class="p05-theme">
+              <input type="radio" name="p05-theme" value="dark">
+              <span class="p05-theme-card">
+                <span class="p05-theme-preview p05-theme-preview--dark" aria-hidden="true"></span>
+                <span class="p05-theme-name">深色 · 银河自习室 <span class="p05-role-now">当前</span></span>
+                <span class="p05-theme-desc">深蓝底与柔和星光，适合夜间长时间阅读。</span>
+              </span>
+            </label>
+            <label class="p05-theme">
+              <input type="radio" name="p05-theme" value="system">
+              <span class="p05-theme-card">
+                <span class="p05-theme-preview p05-theme-preview--system" aria-hidden="true"></span>
+                <span class="p05-theme-name">跟随系统 <span class="p05-role-now">当前</span></span>
+                <span class="p05-theme-desc">根据设备深浅色偏好自动切换。</span>
+              </span>
+            </label>
+          </div>
+          <p class="yc-hint">也可以在页面右上角使用主题按钮快速切换。</p>
+        </div>
+      </section>
+
+      <section data-block="P05-03-03" class="yc-card p05-row p05-rise" style="--pd:.12s" aria-label="语言设置">
+        <div class="p05-row-head">
+          <h2>语言设置</h2>
+          <p>选择后自动保存，下次打开仍然有效。</p>
+        </div>
+        <div class="p05-row-body">
+          <div class="p05-lang-row">
+            <div class="yc-field">
+              <label for="p05-lang">界面语言</label>
+              <select id="p05-lang">
+                <option value="zh-CN">简体中文</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+            <p class="yc-hint">当前仅记录界面语言偏好，正文内容暂只提供中文。</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+  <div id="site-footer"></div>
+
+<script src="../data/notices.data.js"></script>
+<script src="../data/spaces.data.js"></script>
+<script src="../data/seats.data.js"></script>
+<script src="../data/credits-rules.data.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/pages/p05.js"></script>
+<script src="../js/pages/p05-03.js"></script>
+</body>
+</html>

@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>云窗自习 · 一窗云，一案雪</title>
+<link rel="icon" type="image/png" href="assets/logo.png">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --serif: "Songti SC", "STSong", "SimSun", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --ink: #23211c;
+    --ink-soft: #4a463e;
+    --muted: #7d776b;
+    --line: rgba(35, 33, 28, .14);
+    --paper: #f6f4ed;
+    --seal: #a13d33;
+  }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    color: var(--ink);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(120% 80% at 50% -20%, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0) 55%),
+      radial-gradient(60% 50% at 8% 100%, rgba(120, 116, 104, .07), transparent 70%),
+      radial-gradient(50% 40% at 96% 88%, rgba(120, 116, 104, .05), transparent 70%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+    -webkit-font-smoothing: antialiased;
+  }
+
+  header {
+    width: 100%; max-width: 1160px; margin: 0 auto;
+    padding: clamp(18px, 3.2vh, 30px) clamp(20px, 4vw, 44px);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 12px;
+    font-family: var(--serif); font-size: 15px; letter-spacing: .34em;
+    padding-left: .34em;
+  }
+  .brand-mark {
+    width: 30px; height: 30px; flex: none;
+    border: 1.4px solid var(--ink); border-radius: 50%;
+    display: grid; place-items: center;
+    font-family: var(--serif); font-size: 14px; letter-spacing: 0;
+  }
+  nav { display: flex; gap: clamp(14px, 2.4vw, 32px); font-size: 12.5px; letter-spacing: .22em; }
+  nav a {
+    position: relative; color: var(--muted); text-decoration: none;
+    padding: 4px 0; transition: color .3s;
+  }
+  nav a::after {
+    content: ""; position: absolute; left: 50%; bottom: 0;
+    width: 0; height: 1px; background: var(--ink);
+    transform: translateX(-50%); transition: width .32s;
+  }
+  nav a:hover { color: var(--ink); }
+  nav a:hover::after { width: 100%; }
+
+  main {
+    flex: 1;
+    width: 100%; max-width: 1160px; margin: 0 auto;
+    padding: clamp(4px, 2vh, 26px) clamp(20px, 4vw, 44px) clamp(16px, 3vh, 34px);
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center;
+  }
+  .eyebrow {
+    margin: 0 0 clamp(8px, 1.8vh, 18px);
+    font-size: 11px; letter-spacing: .52em; color: var(--muted);
+    padding-left: .52em;
+    animation: rise-in 1s .1s cubic-bezier(.2, .65, .25, 1) both;
+  }
+
+  .logo-stage {
+    position: relative; margin: 0;
+  }
+  .logo-stage img {
+    width: clamp(220px, min(42vh, 70vw), 430px);
+    height: auto; display: block;
+    mix-blend-mode: multiply;
+    filter: brightness(1.07) contrast(1.03);
+    user-select: none; -webkit-user-drag: none;
+    animation:
+      rise-in 1.3s cubic-bezier(.2, .65, .25, 1) both,
+      ink-in 1.9s .1s ease both,
+      floaty 12s 2.6s ease-in-out infinite;
+  }
+  .seal {
+    position: absolute; right: clamp(2px, 2.4%, 18px); bottom: clamp(10px, 9%, 40px);
+    width: 30px; height: 30px; border-radius: 5px;
+    background: var(--seal); color: #f8f3ea;
+    display: grid; place-items: center;
+    font-family: var(--serif); font-size: 16px; line-height: 1;
+    transform: rotate(4deg);
+    box-shadow: inset 0 0 0 1px rgba(255, 248, 236, .42), 0 3px 10px -4px rgba(120, 40, 30, .5);
+    animation: seal-in .8s 1.15s cubic-bezier(.34, 1.3, .5, 1) both;
+  }
+
+  h1 {
+    margin: clamp(10px, 2vh, 22px) 0 0;
+    font-family: var(--serif); font-weight: 500;
+    font-size: clamp(22px, 3vw, 36px);
+    letter-spacing: .18em; padding-left: .18em;
+    animation: rise-in 1.1s .3s cubic-bezier(.2, .65, .25, 1) both;
+  }
+  .poem {
+    margin: clamp(6px, 1.2vh, 12px) 0 0;
+    font-family: var(--serif); color: var(--ink-soft);
+    font-size: clamp(13px, 1.5vw, 15.5px);
+    letter-spacing: .3em; padding-left: .3em;
+    animation: rise-in 1.1s .42s cubic-bezier(.2, .65, .25, 1) both;
+  }
+  .poem + .poem {
+    margin-top: clamp(2px, .6vh, 6px);
+    animation-delay: .5s;
+  }
+
+  .actions {
+    margin-top: clamp(16px, 2.8vh, 28px);
+    display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
+    animation: rise-in 1s .66s cubic-bezier(.2, .65, .25, 1) both;
+  }
+  .btn {
+    display: inline-block; padding: 12px 30px; border-radius: 2px;
+    font-size: 12.5px; letter-spacing: .3em; padding-left: calc(30px + .3em);
+    text-decoration: none;
+    transition: transform .28s, background .28s, border-color .28s, box-shadow .28s;
+  }
+  .btn:focus-visible { outline: 2px solid var(--seal); outline-offset: 3px; }
+  .btn.ink {
+    background: var(--ink); color: #f6f3ea;
+    box-shadow: 0 12px 26px -14px rgba(35, 33, 28, .55);
+  }
+  .btn.ink:hover { transform: translateY(-2px); background: #3a372f; }
+  .btn.line { color: var(--ink-soft); border: 1px solid rgba(35, 33, 28, .28); }
+  .btn.line:hover { border-color: var(--ink); background: rgba(35, 33, 28, .04); }
+
+  .side-note {
+    position: fixed; right: clamp(16px, 3.2vw, 44px); top: 50%;
+    transform: translateY(-50%);
+    writing-mode: vertical-rl;
+    font-family: var(--serif); font-size: 12.5px;
+    letter-spacing: .5em; color: rgba(35, 33, 28, .42);
+    user-select: none;
+    animation: fade-in 1.6s 1.1s both;
+  }
+
+  footer {
+    width: 100%; max-width: 1160px; margin: 0 auto;
+    padding: 20px clamp(20px, 4vw, 44px) 24px;
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; flex-wrap: wrap;
+    border-top: 1px solid var(--line);
+    font-size: 11px; letter-spacing: .18em; color: var(--muted);
+  }
+  footer a { color: inherit; text-decoration: none; transition: color .3s; }
+  footer a:hover { color: var(--ink); }
+
+  @keyframes rise-in {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes ink-in {
+    from { opacity: 0; filter: blur(14px) brightness(1.07) contrast(1.03); }
+    55% { opacity: 1; }
+    to { opacity: 1; filter: blur(0) brightness(1.07) contrast(1.03); }
+  }
+  @keyframes floaty {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+  }
+  @keyframes seal-in {
+    from { opacity: 0; transform: rotate(4deg) scale(1.7); }
+    to { opacity: .94; transform: rotate(4deg) scale(1); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @media (max-width: 860px) {
+    .side-note { display: none; }
+  }
+  @media (max-width: 520px) {
+    header { justify-content: center; gap: 10px; }
+    nav { gap: 14px; }
+    nav a { font-size: 12px; }
+    footer { justify-content: center; text-align: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .eyebrow, .logo-stage img, .seal, h1, .poem, .actions, .side-note {
+      animation: none !important;
+      opacity: 1 !important;
+    }
+    .seal { opacity: .94 !important; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">窗</span>云窗自习</div>
+    <nav>
+      <a href="intro.html" data-replay>重看推窗</a>
+    </nav>
+  </header>
+
+  <main>
+    <p class="eyebrow">YUNCHUANG · ZIXI</p>
+
+    <figure class="logo-stage">
+      <img src="assets/logo.png" alt="云窗自习 · 水墨窗字标志" width="596" height="574">
+      <span class="seal" aria-hidden="true">雪</span>
+    </figure>
+
+    <h1>一窗云，一案雪</h1>
+    <p class="poem">汝若问儒风，云窗雪案深工夫。</p>
+    <p class="poem">汝若问农事，晓烟晨露劳耕锄。</p>
+
+    <div class="actions">
+      <a class="btn ink" id="enter" href="index.html">进入首页</a>
+      <a class="btn line" href="intro.html" data-replay>再看一次开场</a>
+    </div>
+  </main>
+
+  <aside class="side-note" aria-hidden="true">推窗见云 · 落雪成案</aside>
+
+  <footer>
+    <span>© 云窗自习</span>
+    <a href="intro.html" data-replay>开窗入场 · 回到云窗</a>
+  </footer>
+
+<script>
+(() => {
+  'use strict';
+
+  /* 第二幕不自动跳转：只有点击「进入首页」才进入正式站点 */
+  const params = new URLSearchParams(location.search);
+  const fromRaw = params.get('from');
+  let target = 'index.html';
+  try {
+    if (fromRaw) {
+      const u = new URL(fromRaw, location.href);
+      const dir = location.href.slice(0, location.href.lastIndexOf('/') + 1);
+      const sameTree = u.href.indexOf(dir) === 0 && (u.origin === location.origin || u.protocol === 'file:');
+      if (sameTree && /\.html?$/i.test(u.pathname) && !/\/intro(-logo)?\.html$/i.test(u.pathname)) {
+        target = u.href;
+      }
+    }
+  } catch (e) { /* 参数异常时走默认首页 */ }
+
+  document.getElementById('enter').href = target;
+
+  const replayUrl = 'intro.html?action=replay' + (fromRaw ? '&from=' + encodeURIComponent(fromRaw) : '');
+  document.querySelectorAll('[data-replay]').forEach(a => { a.href = replayUrl; });
+
+  try { sessionStorage.setItem('yc-intro-seen', '1'); } catch (e) {}
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') document.getElementById('enter').click();
+  });
+})();
+</script>
+</body>
+</html>

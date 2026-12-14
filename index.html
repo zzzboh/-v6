@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云窗自习 · 首页</title>
+  <meta name="description" content="云窗自习——校园自习空间综合管理与预约平台，实时查看各楼宇空闲座位与拥挤度。">
+  <script src="js/intro-gate.js"></script>
+  <!-- 防闪烁：首屏前先定主题 -->
+  <script>
+    try {
+      var t = localStorage.getItem('yc-theme');
+      document.documentElement.dataset.theme = t || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages/p01.css">
+</head>
+<body data-page="P01" data-base="./">
+  <div id="site-header"></div>
+
+  <main class="yc-main yc-container">
+    <!-- 左右分栏：左=燕园楼宇地图，右=滚动公告 + 星标空间 -->
+    <div class="p01-layout">
+      <div class="p01-col p01-col--main">
+        <section data-block="P01-02" class="yc-card p01-map-board" aria-label="燕园楼宇地图">
+          <div class="p01-map-heading">
+            <div class="p01-map-heading-text">
+              <span class="p01-map-eyebrow">YAN YUAN · STUDY MAP</span>
+              <h2 class="p01-map-title">在燕园，寻一处静谧</h2>
+              <p class="p01-map-subtitle">漫步校园，发现此刻适合你的自习空间</p>
+            </div>
+            <form class="p01-map-search" id="map-search" role="search">
+              <span class="p01-map-search-icon" aria-hidden="true">⌕</span>
+              <input id="map-search-input" type="search" autocomplete="off"
+                     placeholder="搜索楼宇或自习空间" aria-label="搜索楼宇">
+              <button class="yc-btn yc-btn--sm yc-btn--primary" type="submit">查找</button>
+            </form>
+          </div>
+
+          <div class="p01-map-stage" id="map-stage">
+            <img class="p01-map-image" id="map-image" src="assets/map-v2.jpg" alt="燕园楼宇地图">
+            <svg class="p01-map-overlay" id="map-overlay" viewBox="0 0 1280 720"
+                 preserveAspectRatio="none"
+                 xmlns="http://www.w3.org/2000/svg" aria-label="楼宇状态标记"></svg>
+            <div class="p01-map-legend" aria-hidden="true">
+              <span><i class="legend-dot free"></i>舒缓</span>
+              <span><i class="legend-dot medium"></i>适中</span>
+              <span><i class="legend-dot crowded"></i>繁忙</span>
+              <span><i class="legend-dot nodata"></i>暂无座位数据</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="p01-col p01-col--side">
+        <section data-block="P01-04" class="yc-card p01-notice" aria-label="滚动公告">
+          <h2 class="yc-card-title">滚动公告</h2>
+          <div class="p01-notice-viewport">
+            <div class="yc-carousel-track" id="notice-track"></div>
+          </div>
+          <button class="yc-carousel-nav yc-carousel-nav--prev" id="notice-prev" aria-label="上一条公告">↑</button>
+          <button class="yc-carousel-nav yc-carousel-nav--next" id="notice-next" aria-label="下一条公告">↓</button>
+          <div class="yc-carousel-dots" id="notice-dots"></div>
+        </section>
+
+        <section data-block="P01-03" class="yc-card p01-star-board" aria-label="星标空间看板">
+          <div class="p01-star-panel" id="star-panel">
+            <div class="p01-star-glass" aria-hidden="true"></div>
+            <div class="p01-star-content" id="star-list"></div>
+            <div class="p01-star-frame" aria-hidden="true"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <!-- 数据（.data.js 供 file:// 直接打开） -->
+  <script src="data/spaces.data.js"></script>
+  <script src="data/seats.data.js"></script>
+  <script src="data/notices.data.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/pages/p01.js"></script>
+</body>
+</html>

@@ -1,0 +1,999 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#efe9df">
+<title>云窗自习 · 推窗</title>
+<link rel="icon" type="image/png" href="assets/logo.png">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: #f6f3ed;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  :root {
+    --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+    --ink: #5f6b74;
+    --line-cool: rgba(148, 170, 186, .32);
+    --noise: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='240'%20height='240'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.9'%20numOctaves='2'%20seed='4'/%3E%3CfeColorMatrix%20values='0%200%200%200%200.42%200%200%200%200%200.39%200%200%200%200%200.34%200.35%200%200%200%20-0.06'/%3E%3C/filter%3E%3Crect%20width='240'%20height='240'%20filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ============ 场景 ============ */
+  .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: #f6f3ed;
+    touch-action: manipulation;
+  }
+
+  .wall {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(120% 90% at 50% 38%, #fdfcf9, #f5f2ec 52%, #ebe6dd 100%);
+    transition: opacity .7s ease;
+  }
+  .wall::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 43%;
+    width: min(900px, 94vw);
+    aspect-ratio: 1 / 1.15;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, rgba(255, 254, 250, .92), rgba(255, 254, 250, 0) 72%);
+  }
+  .wall::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: var(--noise);
+    background-size: 240px 240px;
+    opacity: .42;
+    mix-blend-mode: multiply;
+  }
+  .intro.enter .wall { opacity: 0; }
+
+  .ambient {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    transition: opacity .6s ease;
+  }
+  .intro.enter .ambient { opacity: 0; }
+  .apuff {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: .5;
+    background:
+      radial-gradient(28% 44% at 22% 54%, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0) 72%),
+      radial-gradient(32% 56% at 44% 42%, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0) 72%),
+      radial-gradient(28% 50% at 66% 50%, rgba(255, 255, 255, .98), rgba(255, 255, 255, 0) 72%),
+      radial-gradient(26% 40% at 84% 60%, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0) 74%),
+      radial-gradient(54% 32% at 50% 80%, rgba(196, 216, 231, .4), rgba(196, 216, 231, 0) 74%);
+    filter: blur(34px);
+    animation: cloud-sway 64s ease-in-out infinite alternate;
+  }
+  .apuff.a1 {
+    left: -14vw;
+    bottom: 2vh;
+    width: 48vw;
+    height: 26vh;
+  }
+  .apuff.a2 {
+    right: -12vw;
+    top: 2vh;
+    width: 40vw;
+    height: 20vh;
+    opacity: .38;
+    animation-duration: 84s;
+    animation-delay: -26s;
+    animation-direction: alternate-reverse;
+  }
+
+  .stage {
+    position: relative;
+    z-index: 1;
+    transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+    transition: transform .6s cubic-bezier(.2, .6, .2, 1);
+  }
+  .intro.enter .stage { pointer-events: none; }
+
+  .stage-zoom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(16px, 3.2vh, 30px);
+    transform-origin: 50% 46%;
+    transition: transform 1.15s cubic-bezier(.5, .02, .3, 1), opacity .95s ease;
+    will-change: transform, opacity;
+  }
+  .intro.enter .stage-zoom {
+    transform: scale(2.45);
+    opacity: 0;
+  }
+
+  /* ============ 窗 ============ */
+  .scene {
+    position: relative;
+    display: flex;
+    justify-content: center;
+  }
+
+  .cloud-field {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .cloud-field.back { z-index: 0; }
+  .cloud-field.front { z-index: 2; }
+
+  .puff {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: .88;
+    background:
+      radial-gradient(26% 46% at 20% 50%, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0) 72%),
+      radial-gradient(30% 62% at 38% 38%, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0) 72%),
+      radial-gradient(26% 56% at 55% 44%, rgba(255, 255, 255, .98), rgba(255, 255, 255, 0) 72%),
+      radial-gradient(28% 46% at 74% 54%, rgba(255, 255, 255, .94), rgba(255, 255, 255, 0) 74%),
+      radial-gradient(62% 40% at 48% 82%, rgba(172, 197, 217, .6), rgba(172, 197, 217, 0) 76%),
+      radial-gradient(40% 26% at 30% 70%, rgba(192, 213, 229, .42), rgba(192, 213, 229, 0) 74%);
+    filter: blur(10px);
+    animation: cloud-sway 36s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  .puff.p1 { top: -10%; left: -26%; width: 78%; height: 20%; opacity: .92; animation-duration: 40s; }
+  .puff.p2 { bottom: -8%; right: -28%; width: 84%; height: 21%; opacity: .86; animation-duration: 48s; animation-delay: -16s; }
+  .puff.p3 { top: 34%; left: -32%; width: 52%; height: 13%; opacity: .68; animation-duration: 32s; animation-delay: -9s; }
+  .puff.p4 { top: 4%; right: -30%; width: 56%; height: 14%; opacity: .72; animation-duration: 44s; animation-delay: -22s; }
+  .puff.f1 { bottom: 6%; left: -20%; width: 50%; height: 12%; opacity: .46; filter: blur(15px); animation-duration: 42s; animation-delay: -7s; animation-direction: alternate-reverse; }
+  .puff.f2 { top: 2%; right: -18%; width: 42%; height: 10%; opacity: .42; filter: blur(13px); animation-duration: 34s; animation-delay: -18s; animation-direction: alternate-reverse; }
+  .puff.f3 { top: -6%; left: 54%; width: 28%; height: 7.5%; opacity: .5; filter: blur(9px); animation-duration: 38s; animation-delay: -12s; }
+  .puff.f4 { bottom: 14%; right: -22%; width: 36%; height: 9%; opacity: .38; filter: blur(15px); animation-duration: 46s; animation-delay: -25s; animation-direction: alternate-reverse; }
+
+  @keyframes cloud-sway {
+    from { transform: translate3d(-4%, 2%, 0) scale(1); }
+    to { transform: translate3d(5%, -2%, 0) scale(1.06); }
+  }
+
+  .window {
+    position: relative;
+    z-index: 1;
+    height: clamp(400px, 68vh, 660px);
+    aspect-ratio: 4 / 4.9;
+    max-width: 88vw;
+    cursor: pointer;
+    outline: none;
+    transform: translateY(0);
+    transition: transform .55s cubic-bezier(.2, .7, .3, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+  @supports (height: 100dvh) {
+    .window { height: clamp(400px, 68dvh, 660px); }
+  }
+  .window:hover { transform: translateY(-4px); }
+  .window:focus-visible .casing {
+    box-shadow:
+      0 0 0 3px rgba(150, 180, 200, .55),
+      inset 0 2px 0 rgba(255, 255, 255, 1),
+      inset 0 -2px 0 rgba(158, 180, 196, .28),
+      inset 0 0 0 1px rgba(255, 255, 255, .7),
+      0 2px 0 rgba(199, 214, 225, .45),
+      0 30px 64px -28px rgba(108, 132, 152, .45);
+  }
+
+  .casing {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    padding: clamp(12px, 2.2vh, 18px);
+    border-radius: clamp(14px, 2vh, 20px);
+    background-color: rgba(251, 253, 255, .5);
+    background-image:
+      linear-gradient(155deg, rgba(255, 255, 255, .93), rgba(240, 247, 251, .7) 46%, rgba(216, 231, 240, .52) 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 1),
+      inset 0 -2px 0 rgba(158, 180, 196, .28),
+      inset 0 0 0 1px rgba(255, 255, 255, .72),
+      inset 0 0 24px rgba(255, 255, 255, .3),
+      0 2px 0 rgba(199, 214, 225, .45),
+      0 30px 64px -28px rgba(108, 132, 152, .45),
+      0 12px 28px -14px rgba(108, 132, 152, .28);
+  }
+  .casing::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .22);
+    pointer-events: none;
+  }
+
+  .opening {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: clamp(4px, .9vh, 7px);
+    overflow: hidden;
+    background: #e4eef5;
+    isolation: isolate;
+  }
+
+  /* ============ 窗外风景 ============ */
+  .outside {
+    position: absolute;
+    inset: 0;
+    transform: scale(1);
+    transition: transform 1.6s cubic-bezier(.33, .02, .3, 1), filter .9s ease;
+    will-change: transform;
+  }
+  .intro.opening .outside {
+    transform: scale(1.1);
+    filter: brightness(1.06);
+  }
+
+  .sky {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #cfe4f3 0%, #e6f0f6 42%, #f4f6f1 68%, #fbf8f2 86%, #fdfaf5 100%);
+  }
+  .sun {
+    position: absolute;
+    top: 6%;
+    right: 4%;
+    width: 46%;
+    aspect-ratio: 1;
+    background: radial-gradient(circle, rgba(255, 250, 238, .9), rgba(255, 250, 238, 0) 62%);
+    pointer-events: none;
+  }
+  .cloud {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(14px);
+    background: radial-gradient(closest-side, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0));
+    pointer-events: none;
+  }
+  .cloud.one {
+    width: 62%;
+    height: 24%;
+    top: 12%;
+    left: -18%;
+    animation: drift 72s ease-in-out infinite alternate;
+  }
+  .cloud.two {
+    width: 46%;
+    height: 18%;
+    top: 32%;
+    right: -14%;
+    opacity: .7;
+    animation: drift 96s ease-in-out infinite alternate-reverse;
+  }
+  @keyframes drift {
+    from { transform: translateX(-3%); }
+    to { transform: translateX(7%); }
+  }
+
+  .landscape {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .mist {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 26%;
+    background: linear-gradient(180deg, rgba(251, 249, 243, 0), rgba(251, 249, 243, .75));
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .snow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* ============ 窗扇 ============ */
+  .sash {
+    --frame: clamp(9px, 1.8vh, 15px);
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    z-index: 5;
+    padding: var(--frame);
+    transform: perspective(1400px) rotateY(0deg);
+    transition: transform .9s cubic-bezier(.62, .03, .24, 1);
+    will-change: transform;
+    box-shadow: 0 3px 10px rgba(96, 120, 138, .16);
+  }
+  .sash::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: var(--frame);
+    border-radius: inherit;
+    background-color: rgba(252, 254, 255, .72);
+    background-image:
+      linear-gradient(160deg, rgba(255, 255, 255, .95), rgba(240, 247, 251, .75) 48%, rgba(216, 231, 240, .6) 100%),
+      linear-gradient(180deg, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 32%, rgba(148, 174, 193, .1) 84%, rgba(132, 158, 178, .18));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .95),
+      inset 0 -2px 0 rgba(150, 172, 188, .3);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .sash-l {
+    left: 0;
+    transform-origin: left center;
+    border-radius: 5px 2px 2px 5px;
+  }
+  .sash-r {
+    right: 0;
+    transform-origin: right center;
+    border-radius: 2px 5px 5px 2px;
+  }
+  .intro.opening .sash-l { transform: perspective(1400px) rotateY(-106deg); }
+  .intro.opening .sash-r { transform: perspective(1400px) rotateY(106deg); }
+
+  .glass {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 1px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .02) 42%, rgba(196, 216, 230, .08) 78%, rgba(170, 196, 214, .1));
+    box-shadow:
+      inset 0 0 0 1px rgba(160, 184, 200, .38),
+      inset 0 3px 10px rgba(120, 142, 160, .2),
+      inset 0 -3px 12px rgba(120, 142, 160, .12);
+    transition: filter .4s ease;
+  }
+  .window:hover .glass { filter: brightness(1.05); }
+
+  .glass::before {
+    content: "";
+    position: absolute;
+    top: -25%;
+    bottom: -25%;
+    left: -55%;
+    width: 55%;
+    transform: rotate(18deg);
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .36) 45%, rgba(255, 255, 255, .08) 70%, transparent);
+    filter: blur(3px);
+    z-index: 1;
+  }
+  .glass::after {
+    content: "";
+    position: absolute;
+    top: -30%;
+    left: 55%;
+    width: 26%;
+    height: 160%;
+    transform: rotate(18deg);
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .14), transparent);
+    filter: blur(2px);
+    z-index: 1;
+  }
+
+  .muntin {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 53%;
+    height: clamp(8px, 1.4vh, 12px);
+    transform: translateY(-50%);
+    border-radius: 2px;
+    z-index: 2;
+    background: linear-gradient(180deg, #ffffff, #eef5f9 55%, #dde9f0);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 -1px 0 rgba(150, 172, 188, .35),
+      0 1px 5px rgba(96, 120, 138, .22);
+  }
+
+  .frost {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background:
+      radial-gradient(34% 24% at -4% -6%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 60%),
+      radial-gradient(26% 18% at 104% -6%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 60%),
+      radial-gradient(30% 20% at -6% 106%, rgba(255, 255, 255, .4), rgba(255, 255, 255, 0) 60%),
+      radial-gradient(24% 16% at 104% 104%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 62%);
+  }
+
+  .knob {
+    position: absolute;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    transform: translateY(-50%);
+    background: radial-gradient(circle at 32% 28%, #ffffff, #eaf2f7 45%, #c9dae5 78%, #b6cad8);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, .9), 0 1px 3px rgba(90, 114, 132, .45);
+    z-index: 3;
+  }
+  .sash-l .knob { right: 5px; }
+  .sash-r .knob { left: 5px; }
+
+  .inner-shade {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    pointer-events: none;
+    border-radius: inherit;
+    box-shadow: inset 0 0 22px rgba(120, 146, 166, .26);
+  }
+
+  /* ============ 窗台与白瓷茶盏 ============ */
+  .sill {
+    position: absolute;
+    left: -26px;
+    right: -26px;
+    top: calc(100% - 2px);
+    height: clamp(16px, 2.6vh, 24px);
+    border-radius: 0 0 10px 10px;
+    z-index: 2;
+    background: linear-gradient(180deg, #ffffff 0%, #f3f9fc 40%, #dbe8ef 82%, #cddde7 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 1),
+      inset 0 -2px 0 rgba(151, 173, 190, .38),
+      0 16px 32px -12px rgba(104, 128, 148, .35);
+  }
+  .sill::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0) 60%);
+    pointer-events: none;
+  }
+  .sill::after {
+    content: "";
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: 100%;
+    height: 26px;
+    background: linear-gradient(180deg, rgba(84, 108, 128, .18), transparent);
+    filter: blur(6px);
+  }
+
+  .tea {
+    position: absolute;
+    left: 6%;
+    bottom: calc(100% - 3px);
+    width: clamp(64px, 11.5vh, 92px);
+    filter: drop-shadow(10px 7px 10px rgba(88, 112, 132, .22));
+    pointer-events: none;
+  }
+  .tea svg { display: block; width: 100%; height: auto; }
+  .steam {
+    position: absolute;
+    left: 42%;
+    bottom: 56%;
+    width: 9px;
+    height: 34px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255, 255, 255, .8), rgba(255, 255, 255, 0));
+    filter: blur(3px);
+    opacity: 0;
+    animation: steam 5.4s ease-in-out infinite;
+  }
+  .steam.s2 {
+    margin-left: 10px;
+    width: 7px;
+    height: 42px;
+    animation-delay: 1.9s;
+  }
+  .steam.s3 {
+    margin-left: -8px;
+    height: 28px;
+    animation-delay: 3.6s;
+  }
+  @keyframes steam {
+    0% { transform: translate3d(0, 8px, 0) scale(.7); opacity: 0; }
+    28% { opacity: .6; }
+    60% { opacity: .26; }
+    100% { transform: translate3d(6px, -26px, 0) scale(1.12); opacity: 0; }
+  }
+
+  /* ============ 提示文字与转场遮罩 ============ */
+  .hint {
+    margin: clamp(10px, 2vh, 20px) 0 0;
+    font-family: var(--serif);
+    font-size: clamp(12px, 1.5vh, 14px);
+    letter-spacing: .34em;
+    text-indent: .34em;
+    color: rgba(95, 107, 115, .9);
+    cursor: pointer;
+    animation: breathe 3.6s ease-in-out infinite;
+    transition: opacity .5s ease, transform .5s ease;
+  }
+  @keyframes breathe {
+    0%, 100% { opacity: .58; }
+    50% { opacity: .95; }
+  }
+  .intro.opening .hint {
+    opacity: 0 !important;
+    transform: translateY(8px);
+    animation: none;
+  }
+
+  .flash {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle at 50% 46%, #fefefd, #f1f6f9 72%);
+    transition: opacity .9s ease .1s;
+  }
+  .intro.enter .flash { opacity: 1; }
+
+  @media (max-width: 520px) {
+    .window { height: min(58vh, 490px); }
+    .sill { left: -16px; right: -16px; }
+    .tea { width: 68px; }
+    .puff.p1 { left: -38%; width: 96%; }
+    .puff.p2 { right: -44%; }
+    .puff.p3 { left: -46%; opacity: .58; }
+    .puff.p4 { right: -44%; opacity: .62; }
+    .puff.f1 { left: -34%; opacity: .38; }
+    .puff.f2 { right: -30%; opacity: .34; }
+    .puff.f3 { opacity: .44; }
+    .puff.f4 { right: -36%; }
+  }
+  @supports (height: 100dvh) {
+    @media (max-width: 520px) {
+      .window { height: min(58dvh, 490px); }
+    }
+  }
+
+  @media (max-height: 600px) {
+    .window { height: 70vh; }
+    .hint { display: none; }
+    .tea { width: 56px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cloud, .hint, .puff, .apuff, .steam { animation: none !important; }
+    .sash { transition-duration: .35s; }
+    .stage-zoom { transition-duration: .5s; }
+    .outside { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="intro" id="intro">
+  <div class="wall"></div>
+  <div class="ambient" aria-hidden="true">
+    <span class="apuff a1"></span>
+    <span class="apuff a2"></span>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="stage-zoom">
+      <div class="scene">
+        <div class="cloud-field back" aria-hidden="true">
+          <span class="puff p1"></span>
+          <span class="puff p2"></span>
+          <span class="puff p3"></span>
+          <span class="puff p4"></span>
+        </div>
+
+        <div class="window" id="window" role="button" tabindex="0" aria-label="推窗 · 进入云窗自习">
+          <div class="casing">
+          <div class="opening" id="opening">
+            <div class="outside" aria-hidden="true">
+              <div class="sky"></div>
+              <div class="sun"></div>
+              <div class="cloud one"></div>
+              <div class="cloud two"></div>
+
+              <svg class="landscape" viewBox="0 0 800 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+                <defs>
+                  <g id="pine">
+                    <path d="M-40 0 L-12 -34 L12 -34 L40 0 Z
+                             M-32 -26 L-10 -58 L10 -58 L32 -26 Z
+                             M-24 -50 L-8 -80 L8 -80 L24 -50 Z
+                             M-16 -72 L0 -100 L16 -72 Z"/>
+                    <path d="M-3 0 H3 V12 H-3 Z"/>
+                  </g>
+                  <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#ffffff"/>
+                    <stop offset=".55" stop-color="#f4f8fa"/>
+                    <stop offset="1" stop-color="#e9f1f5"/>
+                  </linearGradient>
+                </defs>
+
+                <path d="M0 566 Q140 520 300 548 T620 536 T800 556 L800 760 L0 760 Z" fill="#dde9f0" opacity=".7"/>
+
+                <g fill="#ccdfe9">
+                  <use href="#pine" transform="translate(150 614) scale(.45)"/>
+                  <use href="#pine" transform="translate(180 608) scale(.55)"/>
+                  <use href="#pine" transform="translate(240 600) scale(.70)"/>
+                  <use href="#pine" transform="translate(285 610) scale(.45)"/>
+                  <use href="#pine" transform="translate(320 610) scale(.50)"/>
+                  <use href="#pine" transform="translate(360 606) scale(.60)"/>
+                  <use href="#pine" transform="translate(390 602) scale(.65)"/>
+                  <use href="#pine" transform="translate(440 610) scale(.48)"/>
+                  <use href="#pine" transform="translate(470 610) scale(.55)"/>
+                  <use href="#pine" transform="translate(515 606) scale(.62)"/>
+                  <use href="#pine" transform="translate(545 604) scale(.75)"/>
+                  <use href="#pine" transform="translate(590 612) scale(.48)"/>
+                  <use href="#pine" transform="translate(620 612) scale(.50)"/>
+                  <use href="#pine" transform="translate(665 608) scale(.58)"/>
+                </g>
+
+                <path d="M0 632 Q200 604 420 622 T800 612 L800 760 L0 760 Z" fill="#f1f5f7"/>
+
+                <g fill="#b6cddd">
+                  <use href="#pine" transform="translate(170 672) scale(.90)"/>
+                  <use href="#pine" transform="translate(240 664) scale(1.05)"/>
+                  <use href="#pine" transform="translate(330 658) scale(.80)"/>
+                  <use href="#pine" transform="translate(430 666) scale(.95)"/>
+                  <use href="#pine" transform="translate(505 664) scale(1.15)"/>
+                  <use href="#pine" transform="translate(585 656) scale(.85)"/>
+                  <use href="#pine" transform="translate(640 668) scale(1.00)"/>
+                </g>
+
+                <path d="M0 674 Q200 654 400 668 T800 660 L800 760 L0 760 Z" fill="url(#ground)"/>
+                <path d="M0 716 Q240 694 470 712 T800 702 L800 760 L0 760 Z" fill="#ffffff" opacity=".85"/>
+
+                <g fill="#a5c1d4">
+                  <use href="#pine" transform="translate(122 742) scale(2.10)"/>
+                  <use href="#pine" transform="translate(690 746) scale(2.30)"/>
+                </g>
+                <g fill="#b1c9d9">
+                  <use href="#pine" transform="translate(232 716) scale(1.35)"/>
+                  <use href="#pine" transform="translate(628 710) scale(1.20)"/>
+                </g>
+
+                <ellipse cx="122" cy="742" rx="70" ry="12" fill="#dce9f0" opacity=".7"/>
+                <ellipse cx="690" cy="746" rx="76" ry="13" fill="#dce9f0" opacity=".7"/>
+                <path d="M60 698 Q180 688 260 700" stroke="#e6eff4" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+                <path d="M560 704 Q640 694 720 706" stroke="#e6eff4" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+              </svg>
+
+              <div class="mist"></div>
+              <canvas class="snow" id="snow"></canvas>
+            </div>
+
+            <div class="sash sash-l">
+              <div class="glass">
+                <div class="muntin"></div>
+                <div class="frost"></div>
+              </div>
+              <span class="knob"></span>
+            </div>
+            <div class="sash sash-r">
+              <div class="glass">
+                <div class="muntin"></div>
+                <div class="frost"></div>
+              </div>
+              <span class="knob"></span>
+            </div>
+
+            <div class="inner-shade"></div>
+          </div>
+        </div>
+
+        <div class="sill">
+          <div class="tea">
+            <svg viewBox="0 0 140 120" aria-hidden="true">
+              <defs>
+                <linearGradient id="porc" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ffffff"/>
+                  <stop offset=".55" stop-color="#f2f7fa"/>
+                  <stop offset="1" stop-color="#dbe7ee"/>
+                </linearGradient>
+                <linearGradient id="porc2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ffffff"/>
+                  <stop offset="1" stop-color="#e6eff5"/>
+                </linearGradient>
+              </defs>
+              <ellipse cx="62" cy="104" rx="44" ry="9" fill="#e3edf3"/>
+              <ellipse cx="62" cy="101" rx="44" ry="9" fill="url(#porc2)"/>
+              <path d="M88 62 C104 60 106 80 88 84" fill="none" stroke="#e8f0f5" stroke-width="7" stroke-linecap="round"/>
+              <path d="M88 62 C104 60 106 80 88 84" fill="none" stroke="#f8fbfd" stroke-width="4" stroke-linecap="round"/>
+              <path d="M32 56 C33 82 41 94 62 94 C83 94 91 82 92 56 Z" fill="url(#porc)"/>
+              <ellipse cx="62" cy="56" rx="30" ry="7" fill="#eef4f7"/>
+              <ellipse cx="62" cy="57" rx="26" ry="5" fill="#e3e9e0"/>
+              <path d="M40 62 C41 76 45 86 54 90" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/>
+            </svg>
+            <span class="steam s1"></span>
+            <span class="steam s2"></span>
+            <span class="steam s3"></span>
+          </div>
+        </div>
+      </div>
+
+        <div class="cloud-field front" aria-hidden="true">
+          <span class="puff f1"></span>
+          <span class="puff f2"></span>
+          <span class="puff f3"></span>
+          <span class="puff f4"></span>
+        </div>
+      </div>
+
+      <p class="hint">轻点云窗 · 进入云窗自习</p>
+    </div>
+  </div>
+
+  <div class="flash"></div>
+</div>
+
+<noscript><meta http-equiv="refresh" content="1;url=intro-logo.html"></noscript>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ========================================================
+     配置区：接入你自己的站点时，主要改这里
+     ======================================================== */
+  const CONFIG = {
+    homeUrl: 'index.html',    // 无 from 参数时默认进入的首页
+    oncePerSession: true,     // 每个标签页会话只展示一次开场
+    redirectMs: 2200,         // 点击到跳转的总时长（毫秒），与 CSS 动画节奏对应
+    seenKey: 'yc-intro-seen', // 与 js/intro-gate.js 共用的会话标记
+  };
+  /* ======================================================== */
+
+  const intro = document.getElementById('intro');
+  const stage = document.getElementById('stage');
+  const windowEl = document.getElementById('window');
+  const opening = document.getElementById('opening');
+  const canvas = document.getElementById('snow');
+  const ctx = canvas.getContext('2d');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 回跳目标：仅接受本站同目录树内的 html 页面，防止开放跳转 */
+  const params = new URLSearchParams(location.search);
+  const fromRaw = params.get('from');
+  const replay = params.get('action') === 'replay';
+  let target = CONFIG.homeUrl;
+  try {
+    if (fromRaw) {
+      const u = new URL(fromRaw, location.href);
+      const dir = location.href.slice(0, location.href.lastIndexOf('/') + 1);
+      const sameTree = u.href.indexOf(dir) === 0 && (u.origin === location.origin || u.protocol === 'file:');
+      if (sameTree && /\.html?$/i.test(u.pathname) && !/\/intro\.html$/i.test(u.pathname)) {
+        target = u.href;
+      }
+    }
+  } catch (e) { /* 参数异常时走默认首页 */ }
+
+  /* 第一幕结束进入第二幕（logo 页），from 原样传递 */
+  const act2Url = 'intro-logo.html' + (fromRaw ? '?from=' + encodeURIComponent(fromRaw) : '');
+
+  try { sessionStorage.setItem(CONFIG.seenKey, '1'); } catch (e) {}
+
+  if (CONFIG.oncePerSession) {
+    try {
+      if (sessionStorage.getItem(CONFIG.seenKey + '-entered') === '1' && !replay) {
+        intro.style.display = 'none';
+        location.replace(target);
+        return;
+      }
+      sessionStorage.setItem(CONFIG.seenKey + '-entered', '1');
+    } catch (e) { /* 隐私模式下忽略 */ }
+  }
+
+  /* ---------- 雪花 ---------- */
+  let W = 0;
+  let H = 0;
+  let flakes = [];
+  let rafId = 0;
+  let running = false;
+  let last = performance.now();
+  const gust = { value: 0, target: 0 };
+
+  function canvasSize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = opening.clientWidth;
+    H = opening.clientHeight;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function spawn(initial) {
+    const d = Math.random();
+    return {
+      x: Math.random() * W,
+      y: initial ? Math.random() * H : -12 - Math.random() * 40,
+      r: .9 + d * 2.8,
+      vy: 18 + d * 55,
+      sway: Math.random() * Math.PI * 2,
+      swayAmp: 5 + d * 15,
+      swaySpd: .4 + Math.random() * .8,
+      alpha: .32 + d * .55,
+    };
+  }
+
+  function buildFlakes() {
+    const count = Math.round(Math.min(220, Math.max(70, (W * H) / 1800)));
+    flakes = Array.from({ length: count }, () => spawn(true));
+  }
+
+  function paintStatic() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#ffffff';
+    for (const f of flakes) {
+      ctx.globalAlpha = f.alpha;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function tick(now) {
+    if (!running) return;
+    const dt = Math.min(.033, (now - last) / 1000);
+    last = now;
+    gust.value += (gust.target - gust.value) * Math.min(1, dt * 2);
+
+    const wind = 10 + gust.value * 110;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#ffffff';
+
+    for (const f of flakes) {
+      f.sway += f.swaySpd * dt;
+      f.x += (wind * (.35 + f.r * .22) + Math.sin(f.sway) * f.swayAmp) * dt;
+      f.y += f.vy * (1 + gust.value * .3) * dt;
+
+      if (f.y > H + 12) Object.assign(f, spawn(false));
+      if (f.x > W + 16) f.x = -16;
+      else if (f.x < -16) f.x = W + 16;
+
+      if (f.r > 2.1) {
+        ctx.globalAlpha = f.alpha * .16;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r * 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = f.alpha;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function startSnow() {
+    cancelAnimationFrame(rafId);
+    if (reduceMotion) {
+      paintStatic();
+      return;
+    }
+    running = true;
+    last = performance.now();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function resize() {
+    const prevW = W;
+    const prevH = H;
+    canvasSize();
+    if (!flakes.length) {
+      buildFlakes();
+    } else if (prevW && prevH) {
+      const sx = W / prevW;
+      const sy = H / prevH;
+      for (const f of flakes) {
+        f.x *= sx;
+        f.y *= sy;
+      }
+    }
+    if (reduceMotion) paintStatic();
+  }
+
+  canvasSize();
+  buildFlakes();
+  startSnow();
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(resize).observe(opening);
+  } else {
+    window.addEventListener('resize', resize);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      running = false;
+      cancelAnimationFrame(rafId);
+    } else if (!reduceMotion) {
+      cancelAnimationFrame(rafId);
+      running = true;
+      last = performance.now();
+      rafId = requestAnimationFrame(tick);
+    }
+  });
+
+  /* ---------- 轻微视差 ---------- */
+  if (!reduceMotion) {
+    window.addEventListener('pointermove', (e) => {
+      if (opened) return;
+      const x = e.clientX / window.innerWidth - .5;
+      const y = e.clientY / window.innerHeight - .5;
+      stage.style.setProperty('--px', (-x * 12).toFixed(1) + 'px');
+      stage.style.setProperty('--py', (-y * 8).toFixed(1) + 'px');
+    }, { passive: true });
+  }
+
+  /* ---------- 开窗与跳转 ---------- */
+  let opened = false;
+  const timers = [];
+
+  function goHome() {
+    timers.forEach(clearTimeout);
+    location.href = act2Url;
+  }
+
+  function openWindow() {
+    if (opened) return;
+    opened = true;
+    intro.classList.add('opening');
+    gust.target = 1;
+
+    timers.push(setTimeout(() => {
+      intro.classList.add('enter');
+    }, reduceMotion ? 380 : 1150));
+
+    timers.push(setTimeout(goHome, reduceMotion ? 950 : CONFIG.redirectMs));
+  }
+
+  windowEl.addEventListener('click', openWindow);
+  windowEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openWindow();
+    }
+  });
+  document.querySelector('.hint').addEventListener('click', openWindow);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') goHome();
+  });
+})();
+</script>
+</body>
+</html>

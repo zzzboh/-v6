@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>信用与记录 - 云窗自习</title>
+<meta name="description" content="云窗自习信用与记录：信用星级、积分明细、申诉入口与申诉进度。">
+<link rel="icon" href="../favicon.ico">
+<script src="../js/intro-gate.js"></script>
+<script>(function(){try{var t=localStorage.getItem('yc-theme');t=t?JSON.parse(t):'system';document.documentElement.dataset.theme=(t==='system'||!t)?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/layout.css"><link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/pages/p05.css">
+<link rel="stylesheet" href="../css/pages/p05-02.css">
+</head>
+<body data-page="P05-02" data-base="../">
+  <div id="site-header"></div>
+<main class="yc-main yc-container">
+  <div class="p05-shell">
+    <aside class="yc-aside p05-side" aria-label="个人中心导航">
+      <div>
+        <span class="p05-side-title">个人中心</span>
+        <span class="p05-side-sub">PERSONAL CENTER</span>
+      </div>
+      <div class="p05-side-user" id="p05-side-user"></div>
+      <nav class="p05-side-nav" aria-label="个人中心二级导航">
+        <a href="p05-01.html">账号与系统</a>
+        <a href="p05-02.html" class="is-active" aria-current="page">信用与记录</a>
+        <a href="p05-03.html">星标与偏好</a>
+      </nav>
+      <p class="p05-side-note yc-hint">信用记录保留完整轨迹：违约处理、异常占座、申诉结果均可追溯。</p>
+    </aside>
+
+    <div class="p05-body">
+      <header class="yc-page-head">
+        <h1>信用与记录</h1>
+        <p>查看信用星级与加减分明细，对扣分记录发起申诉。</p>
+      </header>
+
+      <section data-block="P05-02-01" class="yc-card p05-row p05-rise" aria-label="信用星级展示">
+        <div class="p05-row-head">
+          <h2>信用星级展示</h2>
+          <p>初始 3 星，按净扣分降级。</p>
+        </div>
+        <div class="p05-row-body">
+          <div class="p05-credit-grid">
+            <div class="p05-credit-now" id="p05-credit-now"></div>
+            <dl class="p05-tiers" id="p05-tiers"></dl>
+          </div>
+          <p class="yc-hint yc-mb-0" id="p05-star-rule-note"></p>
+        </div>
+      </section>
+
+      <section data-block="P05-02-02" class="yc-card p05-row p05-rise" style="--pd:.06s" aria-label="加减分明细列表">
+        <div class="p05-row-head">
+          <h2>加减分明细列表</h2>
+          <p>含时间、事项与来源记录。</p>
+        </div>
+        <div class="p05-row-body">
+          <div class="p05-rec-list p05-scroll" id="p05-rec-list"></div>
+          <p class="yc-hint" id="p05-rec-demo" hidden></p>
+          <div id="p05-rules"></div>
+        </div>
+      </section>
+
+      <section data-block="P05-02-03" class="yc-card p05-row p05-rise" style="--pd:.12s" aria-label="申诉入口">
+        <div class="p05-row-head">
+          <h2>申诉入口</h2>
+          <p>违约产生后 7 天内，每条扣分记录限一次。</p>
+        </div>
+        <div class="p05-row-body">
+          <p class="yc-hint">仅可选择扣分记录。提交后由管理员审核，通过即回补对应信用积分并标记为已处理；逾期或重复申诉不可提交。</p>
+          <form id="p05-ap-form" class="yc-form" novalidate>
+            <div class="p05-ap-grid">
+              <div class="yc-field yc-field--full">
+                <label for="p05-ap-record">关联扣分记录</label>
+                <select id="p05-ap-record"></select>
+                <span class="yc-hint">选择扣分记录后，请填写对应的预约时段并选择座位编号。</span>
+              </div>
+              <div class="yc-field">
+                <label for="p05-ap-span">预约时段</label>
+                <input id="p05-ap-span" placeholder="如 2026-12-11 14:00–16:00" autocomplete="off">
+              </div>
+              <div class="yc-field">
+                <label for="p05-ap-seat">座位编号</label>
+                <select id="p05-ap-seat"></select>
+              </div>
+              <div class="yc-field">
+                <label for="p05-ap-reason">申诉类别</label>
+                <select id="p05-ap-reason">
+                  <option value="设备故障">设备故障</option>
+                  <option value="网络中断">网络中断</option>
+                  <option value="突发特殊情况">突发特殊情况</option>
+                  <option value="其他">其他</option>
+                </select>
+              </div>
+              <div class="yc-field">
+                <label for="p05-ap-file">说明材料</label>
+                <input id="p05-ap-file" type="file">
+                <span class="yc-hint">附件仅作示意，不会上传。</span>
+              </div>
+              <div class="yc-field yc-field--full">
+                <label for="p05-ap-note">原因与说明</label>
+                <textarea id="p05-ap-note" placeholder="请说明当时的实际情况与佐证材料。" required></textarea>
+              </div>
+            </div>
+            <p class="yc-error-text" id="p05-ap-err" hidden></p>
+            <div><button class="yc-btn yc-btn--primary" id="p05-ap-submit" type="submit">提交申诉</button></div>
+          </form>
+        </div>
+      </section>
+
+      <section data-block="P05-02-04" class="yc-card p05-row p05-rise" style="--pd:.18s" aria-label="申诉进度">
+        <div class="p05-row-head">
+          <h2>申诉进度</h2>
+          <p>待审核 → 申诉通过 / 申诉驳回。</p>
+        </div>
+        <div class="p05-row-body">
+          <span class="yc-hint" id="p05-appeal-count"></span>
+          <div id="p05-appeal-list"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+  <div id="site-footer"></div>
+
+<script src="../data/notices.data.js"></script>
+<script src="../data/spaces.data.js"></script>
+<script src="../data/seats.data.js"></script>
+<script src="../data/credits-rules.data.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/pages/p05.js"></script>
+<script src="../js/pages/p05-02.js"></script>
+</body>
+</html>

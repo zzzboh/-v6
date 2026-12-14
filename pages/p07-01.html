@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云窗自习 · 任务与请求</title>
+  <meta name="description" content="志愿者任务与请求：任务安排通知、状态筛选、用户请求处理列表、任务详情与处置入口。">
+  <script src="../js/intro-gate.js"></script>
+  <script>
+    try {
+      var t = localStorage.getItem('yc-theme');
+      document.documentElement.dataset.theme = t || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages/p07.css">
+</head>
+<body data-page="P07-01" data-base="../">
+  <div id="site-header"></div>
+
+  <main class="yc-main yc-container">
+    <div class="yc-page-head">
+      <h1>任务与请求</h1>
+      <p>锁定范围 → 扫视队列 → 查看详情并处置，全程无需离开本页</p>
+    </div>
+    <div id="p07-gate"></div>
+
+    <!-- P07-01-01 任务安排通知 -->
+    <section data-block="P07-01-01" class="yc-card p07-notice p07-rise" aria-label="任务安排通知">
+      <div class="p07-notice-grid">
+        <div class="p07-notice-cell">
+          <h3>排班任务</h3>
+          <p id="p07-shift-task">遗留物品协助 · 设施报修受理</p>
+          <p class="yc-small">受理遗留物品协助申请与设施报修，现场核实并登记处置结论。</p>
+        </div>
+        <div class="p07-notice-cell">
+          <h3>负责区域</h3>
+          <p id="p07-shift-area"></p>
+          <p class="yc-small">区域外请求可接单后转交，或直接转交分管志愿者。</p>
+        </div>
+        <div class="p07-notice-cell">
+          <h3>服务时段</h3>
+          <p id="p07-shift-time"></p>
+          <p class="yc-small">时段内保持在线，离岗前完成巡检与交接。</p>
+        </div>
+      </div>
+      <div class="p07-notice-deadline">
+        <span class="p07-deadline-chip">接单 ≤ <strong>30 分钟</strong></span>
+        <span class="p07-deadline-chip">到场核实 ≤ <strong>2 小时</strong></span>
+        <span class="p07-deadline-chip">处置反馈 ≤ <strong>24 小时</strong></span>
+        <span class="p07-deadline-chip">不得自行移动他人财物</span>
+      </div>
+    </section>
+
+    <div class="p07-work">
+      <!-- P07-01-04 任务状态筛选 -->
+      <aside class="yc-aside p07-rise" style="--pd:.06s">
+        <section data-block="P07-01-04" aria-label="任务状态筛选">
+          <div class="p07-filter-title">任务状态筛选</div>
+          <div class="p07-filter" id="p07-chips"></div>
+          <label class="p07-mine"><input type="checkbox" id="p07-mine">只看我负责的</label>
+          <ol class="p07-flow" id="p07-filter-flow"></ol>
+        </section>
+      </aside>
+
+      <!-- P07-01-02 用户请求处理列表 -->
+      <section data-block="P07-01-02" class="yc-card p07-queue p07-rise" style="--pd:.12s" aria-label="用户请求处理列表">
+        <div class="p07-queue-head">
+          <h2>用户请求处理列表</h2>
+          <span id="p07-queue-count"></span>
+        </div>
+        <div class="p07-queue-list p07-scroll" id="p07-task-list"></div>
+      </section>
+
+      <!-- P07-01-03 任务详情与处置入口 -->
+      <section data-block="P07-01-03" class="yc-card p07-detail p07-scroll p07-rise" style="--pd:.18s" id="p07-detail" aria-label="任务详情与处置入口"></section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../data/spaces.data.js"></script>
+  <script src="../data/seats.data.js"></script>
+  <script src="../data/notices.data.js"></script>
+  <script src="../data/tasks.data.js"></script>
+  <script src="../js/core.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/pages/p07.js"></script>
+</body>
+</html>

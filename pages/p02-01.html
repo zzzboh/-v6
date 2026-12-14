@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云窗自习 · 数字地图展示</title>
+  <meta name="description" content="数字地图展示：楼栋楼层切换、座位状态色块图、当前区域空闲概览与图例说明。">
+  <script src="../js/intro-gate.js"></script>
+  <script>
+    try {
+      var t = localStorage.getItem('yc-theme');
+      document.documentElement.dataset.theme = t || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages/p02.css">
+</head>
+<body data-page="P02-01" data-base="../">
+  <div id="site-header"></div>
+
+  <main class="yc-main yc-container">
+    <div class="yc-page-head">
+      <h1>数字地图展示</h1>
+    </div>
+
+    <div class="p02-map-wrap">
+      <!-- P02-01-01 楼栋楼层切换控件 -->
+      <section data-block="P02-01-01" class="yc-card p02-map-side p02-rise" aria-label="楼栋楼层切换控件">
+        <h2 class="p02-side-title">楼栋楼层切换</h2>
+        <div class="yc-field">
+          <label for="p02-building">楼栋</label>
+          <select id="p02-building"></select>
+        </div>
+        <div class="yc-field">
+          <label>楼层</label>
+          <div class="p02-floor-chips" id="p02-floors"></div>
+        </div>
+        <dl class="p02-side-info" id="p02-side-info"></dl>
+        <a class="yc-btn yc-btn--sm yc-btn--block" id="p02-side-list-link" href="p02-02.html">查看该楼座位列表</a>
+        <p class="p02-side-note yc-mb-0">一教、二教、三教与新太阳学生中心可查看座位明细；其余楼宇可查看开放信息。</p>
+      </section>
+
+      <!-- P02-01-02 可视化色块图 -->
+      <section data-block="P02-01-02" class="yc-card p02-map-main p02-rise" style="--pd:.06s" aria-label="可视化色块图">
+        <div class="p02-map-head">
+          <h2 id="p02-map-title">—</h2>
+          <span class="p02-map-sub" id="p02-map-sub"></span>
+          <button class="yc-btn yc-btn--sm" id="p02-plan-btn" hidden>查看平面示意图</button>
+        </div>
+        <div id="p02-map-body"></div>
+        <figure class="p02-plan" id="p02-plan" hidden>
+          <img id="p02-plan-img" src="" alt="座位平面示意图">
+          <figcaption id="p02-plan-cap"></figcaption>
+        </figure>
+      </section>
+
+      <!-- P02-01-03 当前区域空闲概览 -->
+      <section data-block="P02-01-03" class="yc-card p02-map-over p02-rise" style="--pd:.12s" aria-label="当前区域空闲概览">
+        <div class="p02-over-grid">
+          <div>
+            <h2 class="yc-card-title yc-mb-0">当前区域空闲概览</h2>
+            <div class="p02-over-num">
+              <strong id="p02-over-free">0</strong>
+              <span id="p02-over-total">/ 0 席</span>
+              <span class="yc-small yc-muted" id="p02-over-place"></span>
+            </div>
+            <div class="p02-over-rooms" id="p02-over-rooms"></div>
+          </div>
+          <div class="p02-crowd">
+            <div class="p02-crowd-head"><span id="p02-crowd-level">拥挤度 —</span><strong id="p02-crowd-rate">0%</strong></div>
+            <div class="p02-crowd-bar"><div class="p02-crowd-fill" id="p02-crowd-fill" style="width:0%"></div></div>
+            <div class="p02-crowd-scale"><span>0%</span><span>40% 舒缓线</span><span>70% 繁忙线</span><span>100%</span></div>
+          </div>
+        </div>
+        <div class="p02-over-foot">
+          <a class="yc-btn yc-btn--primary" id="p02-over-link" href="p02-02.html">进入座位列表 →</a>
+          <span class="yc-hint" id="p02-over-note"></span>
+        </div>
+      </section>
+
+      <!-- P02-01-04 图例与状态说明 -->
+      <section data-block="P02-01-04" class="yc-card p02-map-legend p02-rise" style="--pd:.18s" aria-label="图例与状态说明">
+        <h2 class="yc-card-title">图例与状态说明</h2>
+        <div class="p02-legend" id="p02-legend"></div>
+        <p class="p02-legend-note">色块边框与右上角点色对应五种标准座位状态；深色主题下空闲色块如星点闪烁。点击任意色块进入该座位的设施详情。</p>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../data/spaces.data.js"></script>
+  <script src="../data/seats.data.js"></script>
+  <script src="../data/notices.data.js"></script>
+  <script src="../data/posts.data.js"></script>
+  <script src="../data/tasks.data.js"></script>
+  <script src="../data/credits-rules.data.js"></script>
+  <script src="../js/core.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/pages/p02.js"></script>
+</body>
+</html>

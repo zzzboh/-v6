@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云窗自习 · 座位使用管理</title>
+  <meta name="description" content="座位使用管理：签到、临时离座与返回确认、结束使用，以及当前座位状态与用时记录。">
+  <script src="../js/intro-gate.js"></script>
+  <script>
+    try {
+      var t = localStorage.getItem('yc-theme');
+      document.documentElement.dataset.theme = t || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages/p03.css">
+</head>
+<body data-page="P03" data-base="../">
+  <div id="site-header"></div>
+
+  <main class="yc-main yc-container">
+    <div class="yc-page-head">
+      <h1>座位使用管理</h1>
+    </div>
+
+    <div id="p03-ribbon" class="p03-ribbon p03-rise" aria-label="当前使用状态"></div>
+
+    <section data-block="P03-01" class="yc-card p03-row p03-rise" style="margin-bottom:16px;--pd:.06s" aria-label="当前座位状态卡">
+      <div class="p03-row-head">
+        <h2>当前座位状态卡</h2>
+      </div>
+      <div class="p03-row-body" id="p03-status"></div>
+    </section>
+
+    <section data-block="P03-02" class="yc-card p03-row p03-rise" style="margin-bottom:16px;--pd:.12s" aria-label="签到操作区">
+      <div class="p03-row-head">
+        <h2>签到操作区</h2>
+      </div>
+      <div class="p03-row-body" id="p03-checkin"></div>
+    </section>
+
+    <section data-block="P03-03" class="yc-card p03-row p03-rise" style="margin-bottom:16px;--pd:.18s" aria-label="离座倒计时区">
+      <div class="p03-row-head">
+        <h2>离座倒计时区</h2>
+      </div>
+      <div class="p03-row-body" id="p03-away"></div>
+    </section>
+
+    <section data-block="P03-04" class="yc-card p03-row p03-rise" style="margin-bottom:16px;--pd:.24s" aria-label="结束使用区">
+      <div class="p03-row-head">
+        <h2>结束使用区</h2>
+      </div>
+      <div class="p03-row-body" id="p03-end"></div>
+    </section>
+
+    <section data-block="P03-05" class="yc-card p03-row p03-rise" style="margin-bottom:16px;--pd:.3s" aria-label="状态提示与规则提醒">
+      <div class="p03-row-head">
+        <h2>状态提示与规则提醒</h2>
+      </div>
+      <div class="p03-row-body" id="p03-rules"></div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../data/spaces.data.js"></script>
+  <script src="../data/seats.data.js"></script>
+  <script src="../data/notices.data.js"></script>
+  <script src="../data/posts.data.js"></script>
+  <script src="../data/tasks.data.js"></script>
+  <script src="../data/credits-rules.data.js"></script>
+  <script src="../js/core.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/pages/p03.js"></script>
+</body>
+</html>

@@ -1,0 +1,361 @@
+/* ============================================================
+   p02.css — 空间查询与预约 P02 / P02-01 / P02-02 / P02-03 共用私有样式
+   负责人：刘珣。二级页按 CONVENTIONS §1 共用本文件。
+   对应作业3线框图：
+     P02    模块标题与说明 | 二级页入口卡片组 | 当前预约提醒条
+     P02-01 楼栋楼层切换（左）+ 可视化色块图（中）+ 图例（中下）+ 空闲概览（底）
+     P02-02 设施筛选栏（左）+ 座位列表 / 状态标签 / 详情预览卡（右）
+     P02-03 时段选择（左）+ 信息确认（中）+ 提交（右）+ 成功与倒计时（底）
+   浅色＝国画清雅（宣纸青 + 浅荷绿），深色＝银河自习室（星蓝 + 星粉紫）
+   ============================================================ */
+
+/* ---------- 入场动效与模块自有滚动条 ---------- */
+@keyframes p02-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.p02-rise { animation: p02-rise .5s ease both; animation-delay: var(--pd, 0s); }
+@media (prefers-reduced-motion: reduce) { .p02-rise { animation: none; } }
+
+.p02-scroll {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--yc-border-strong) transparent;
+}
+.p02-scroll::-webkit-scrollbar { width: 8px; }
+.p02-scroll::-webkit-scrollbar-track { background: transparent; }
+.p02-scroll::-webkit-scrollbar-thumb { background: var(--yc-border-strong); border-radius: 4px; }
+.p02-scroll::-webkit-scrollbar-thumb:hover { background: var(--yc-primary); }
+
+/* ---------- 通用小件 ---------- */
+/* hidden 属性优先于组件 display（按钮 / 提醒条等） */
+[hidden] { display: none !important; }
+.p02-thumb-form em { font-style: normal; color: var(--yc-primary); font-weight: 700; }
+.p02-blockno {
+  display: inline-block; margin-bottom: 8px; padding: 0 8px;
+  font-size: .7rem; font-family: var(--yc-font-ui); letter-spacing: 1px;
+  color: var(--yc-primary); background: var(--yc-primary-soft);
+  border: 1px solid var(--yc-border-glow); border-radius: 4px;
+}
+.p02-kv { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 7px 10px; margin: 0; }
+.p02-kv dt { color: var(--yc-text-faint); font-size: .84rem; }
+.p02-kv dd { margin: 0; font-size: .92rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.p02-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.p02-chip {
+  padding: 1px 10px; border-radius: 999px; font-size: .76rem; line-height: 1.7;
+  font-family: var(--yc-font-ui); white-space: nowrap;
+  color: var(--yc-text-sub); background: var(--yc-surface-2); border: 1px solid var(--yc-border);
+}
+.p02-chip--facet { color: var(--yc-primary); background: var(--yc-primary-soft); border-color: var(--yc-border-glow); }
+.p02-num { font-family: var(--yc-font-ui); font-variant-numeric: tabular-nums; }
+.p02-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.p02-star-btn { min-width: 108px; }
+.p02-star-btn.is-on { color: var(--yc-warning); border-color: var(--yc-warning); }
+
+/* ---------- P02 模块说明与统计 ---------- */
+.p02-intro { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 24px; padding: 26px; }
+.p02-intro-text h2 { font-size: 1.3rem; margin-bottom: 8px; }
+.p02-intro-text p { color: var(--yc-text-sub); font-size: .95rem; }
+.p02-flow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 14px 0 0; }
+.p02-flow-step {
+  padding: 4px 14px; border-radius: 999px; font-size: .84rem;
+  color: var(--yc-primary); background: var(--yc-primary-soft);
+  border: 1px solid var(--yc-border-glow); font-family: var(--yc-font-ui);
+}
+.p02-flow-arrow { color: var(--yc-accent-2); font-family: var(--yc-font-ui); }
+.p02-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start; }
+.p02-stat {
+  padding: 12px 14px; border: 1px solid var(--yc-border); border-radius: var(--yc-radius-sm);
+  background: linear-gradient(160deg, var(--yc-surface-2), var(--yc-surface-3));
+}
+.p02-stat dt { font-size: .76rem; color: var(--yc-text-faint); margin-bottom: 2px; }
+.p02-stat dd { margin: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.25; font-family: var(--yc-font-ui); color: var(--yc-primary); }
+.p02-stat dd small { font-size: .74rem; font-weight: 400; color: var(--yc-text-faint); font-family: var(--yc-font); }
+.p02-stat--free dd { color: var(--yc-success); }
+.p02-stat--star dd { color: var(--yc-warning); }
+.p02-stat--book dd { color: var(--yc-info); font-size: 1.05rem; padding-top: 6px; }
+
+/* ---------- P02 入口卡片组（含缩略图） ---------- */
+.p02-entries { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--yc-gap); }
+.p02-entry { display: flex; flex-direction: column; gap: 10px; padding: 22px; color: var(--yc-text); border-top: 3px solid var(--yc-accent); }
+.p02-entry:nth-child(2) { border-top-color: var(--yc-accent-2); }
+.p02-entry:nth-child(3) { border-top-color: var(--yc-primary-2); }
+.p02-entry:hover { text-decoration: none; color: var(--yc-text); }
+.p02-entry-title { display: flex; align-items: center; gap: 10px; font-size: 1.16rem; font-weight: 700; }
+.p02-entry-title .p02-entry-arrow { margin-left: auto; color: var(--yc-primary); transition: transform var(--yc-motion); }
+.p02-entry:hover .p02-entry-arrow { transform: translateX(4px); }
+.p02-entry-desc { margin: 0; font-size: .87rem; color: var(--yc-text-sub); }
+.p02-entry-meta { margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--yc-border-strong); font-size: .8rem; color: var(--yc-text-faint); font-family: var(--yc-font-ui); }
+.p02-entry-meta strong { color: var(--yc-success); font-size: .95rem; }
+.p02-entry-meta .is-star { color: var(--yc-warning); }
+.p02-entry-meta .is-book { color: var(--yc-info); }
+/* 缩略图：地图色块 / 列表行 / 表单 */
+.p02-thumb { border: 1px solid var(--yc-border); border-radius: var(--yc-radius-sm); background: var(--yc-surface-2); padding: 10px; }
+.p02-thumb-map { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+.p02-thumb-map i { height: 14px; border-radius: 3px; background: var(--yc-status-free); opacity: .85; }
+.p02-thumb-map i[data-s="已预约"] { background: var(--yc-status-booked); }
+.p02-thumb-map i[data-s="使用中"] { background: var(--yc-status-using); }
+.p02-thumb-map i[data-s="临时保留"] { background: var(--yc-status-hold); }
+.p02-thumb-map i[data-s="暂停使用"] { background: var(--yc-status-paused); }
+.p02-thumb-list { display: grid; gap: 6px; }
+.p02-thumb-list span { display: flex; align-items: center; gap: 8px; font-size: .72rem; font-family: var(--yc-font-ui); color: var(--yc-text-sub); }
+.p02-thumb-list i { width: 8px; height: 8px; border-radius: 50%; background: var(--yc-status-free); flex: 0 0 auto; }
+.p02-thumb-list i[data-s="已预约"] { background: var(--yc-status-booked); }
+.p02-thumb-list i[data-s="使用中"] { background: var(--yc-status-using); }
+.p02-thumb-list em { font-style: normal; margin-left: auto; color: var(--yc-text-faint); }
+.p02-thumb-form { display: grid; gap: 6px; }
+.p02-thumb-form span {
+  display: flex; justify-content: space-between; padding: 4px 10px;
+  border: 1px solid var(--yc-border-strong); border-radius: 6px;
+  background: var(--yc-surface); font-size: .72rem; font-family: var(--yc-font-ui); color: var(--yc-text-sub);
+}
+.p02-thumb-form b {
+  padding: 4px 10px; text-align: center; border-radius: 6px; font-size: .72rem; font-weight: 700;
+  background: linear-gradient(120deg, var(--yc-primary), var(--yc-primary-2)); color: var(--yc-surface);
+}
+:root[data-theme="dark"] .p02-thumb-form b { color: var(--yc-deep); }
+
+/* ---------- P02 当前预约提醒条 ---------- */
+.p02-reminder {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 14px 20px; border-left: 4px solid var(--yc-warning);
+  background: linear-gradient(120deg, var(--yc-status-booked-bg), var(--yc-surface));
+}
+.p02-reminder-label { font-weight: 700; color: var(--yc-text); }
+.p02-reminder-seat { font-family: var(--yc-font-ui); font-weight: 700; color: var(--yc-warning); }
+.p02-reminder-count { display: flex; align-items: baseline; gap: 8px; margin-left: auto; }
+.p02-reminder-count .yc-hint { font-size: .8rem; }
+.p02-reminder .yc-countdown { font-size: 1.2rem; }
+
+/* ---------- P02-01 地图页布局 ---------- */
+.p02-map-wrap {
+  display: grid; grid-template-columns: 252px minmax(0, 1fr);
+  grid-template-areas: "side map" "side legend" "over over";
+  gap: var(--yc-gap); align-items: start; margin-bottom: 48px;
+}
+.p02-map-side { grid-area: side; display: grid; gap: 14px; padding: 20px; }
+.p02-map-main { grid-area: map; padding: 22px; min-width: 0; }
+.p02-map-legend { grid-area: legend; padding: 18px 22px; }
+.p02-map-over { grid-area: over; padding: 20px 24px; }
+.p02-side-title { font-size: .95rem; font-weight: 700; margin: 0; }
+.p02-floor-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.p02-floor-chip {
+  padding: 5px 14px; border-radius: 999px; font-size: .84rem; font-family: var(--yc-font-ui);
+  border: 1px solid var(--yc-border-strong); background: var(--yc-surface); color: var(--yc-text-sub);
+  transition: all var(--yc-motion);
+}
+.p02-floor-chip:hover { border-color: var(--yc-primary); color: var(--yc-primary); }
+.p02-floor-chip.is-active { background: var(--yc-primary-soft); border-color: var(--yc-border-glow); color: var(--yc-primary); font-weight: 700; }
+.p02-side-info { margin: 0; display: grid; gap: 6px; font-size: .82rem; color: var(--yc-text-sub); }
+.p02-side-info dt { color: var(--yc-text-faint); font-size: .76rem; }
+.p02-side-info dd { margin: 0; }
+.p02-side-note { font-size: .78rem; color: var(--yc-text-faint); border-top: 1px dashed var(--yc-border-strong); padding-top: 10px; }
+
+/* 色块图 */
+.p02-map-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.p02-map-head h2 { margin: 0; font-size: 1.12rem; }
+.p02-map-head .p02-map-sub { font-size: .82rem; color: var(--yc-text-faint); font-family: var(--yc-font-ui); }
+.p02-map-head .yc-btn { margin-left: auto; }
+.p02-room { margin-bottom: 18px; }
+.p02-room:last-child { margin-bottom: 0; }
+.p02-room-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.p02-room-head h3 { margin: 0; font-size: .98rem; }
+.p02-room-head span { font-size: .78rem; color: var(--yc-text-faint); font-family: var(--yc-font-ui); }
+.p02-room-head .p02-room-free { color: var(--yc-success); font-weight: 700; }
+.p02-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.p02-row-label { flex: 0 0 44px; font-size: .74rem; color: var(--yc-text-faint); font-family: var(--yc-font-ui); }
+.p02-cells { display: flex; gap: 6px; flex-wrap: wrap; }
+.p02-cell {
+  position: relative; width: 46px; height: 34px; padding: 0;
+  display: grid; place-items: center;
+  border-radius: 6px; border: 1.5px solid var(--yc-status-free);
+  background: var(--yc-status-free-bg); color: var(--yc-text);
+  font-family: var(--yc-font-ui); font-size: .74rem; font-weight: 700;
+  transition: transform var(--yc-motion), box-shadow var(--yc-motion);
+}
+.p02-cell::before {
+  content: ""; position: absolute; top: 3px; right: 3px;
+  width: 5px; height: 5px; border-radius: 50%; background: var(--yc-status-free);
+}
+.p02-cell:hover { transform: translateY(-2px); box-shadow: var(--yc-shadow); z-index: 1; }
+.p02-cell[data-s="已预约"] { border-color: var(--yc-status-booked); background: var(--yc-status-booked-bg); }
+.p02-cell[data-s="已预约"]::before { background: var(--yc-status-booked); }
+.p02-cell[data-s="使用中"] { border-color: var(--yc-status-using); background: var(--yc-status-using-bg); }
+.p02-cell[data-s="使用中"]::before { background: var(--yc-status-using); }
+.p02-cell[data-s="临时保留"] { border-color: var(--yc-status-hold); background: var(--yc-status-hold-bg); }
+.p02-cell[data-s="临时保留"]::before { background: var(--yc-status-hold); }
+.p02-cell[data-s="暂停使用"] { border-color: var(--yc-status-paused); background: var(--yc-status-paused-bg); }
+.p02-cell[data-s="暂停使用"]::before { background: var(--yc-status-paused); }
+.p02-cell.is-star { box-shadow: inset 0 0 0 1px var(--yc-warning); }
+.p02-cell.is-star::after {
+  content: "★"; position: absolute; left: 3px; top: 1px;
+  font-size: .6rem; color: var(--yc-warning); line-height: 1;
+}
+/* 深色：空闲座位星系闪烁 */
+@keyframes p02-twinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: .68; transform: scale(1.05); }
+}
+:root[data-theme="dark"] .p02-cell[data-s="空闲"] {
+  animation: p02-twinkle 2.8s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+  box-shadow: 0 0 6px var(--yc-glow);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="dark"] .p02-cell[data-s="空闲"] { animation: none; }
+}
+.p02-plan { margin-top: 16px; border-top: 1px dashed var(--yc-border-strong); padding-top: 14px; }
+.p02-plan img { border: 1px solid var(--yc-border); border-radius: var(--yc-radius-sm); background: var(--yc-surface); max-height: 320px; width: auto; margin: 0 auto; }
+.p02-plan figcaption { font-size: .78rem; color: var(--yc-text-faint); text-align: center; margin-top: 6px; }
+.p02-map-empty { padding: 34px 20px; text-align: center; }
+.p02-map-empty h3 { font-size: 1.05rem; }
+.p02-map-empty p { color: var(--yc-text-sub); font-size: .9rem; }
+.p02-quick-buildings { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+
+/* 图例 */
+.p02-legend { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.p02-legend-item { display: grid; gap: 6px; justify-items: start; padding: 10px 12px; border: 1px solid var(--yc-border); border-radius: var(--yc-radius-sm); background: var(--yc-surface-2); }
+.p02-legend-swatch { width: 100%; height: 10px; border-radius: 5px; background: var(--yc-status-free); }
+.p02-legend-item[data-s="已预约"] .p02-legend-swatch { background: var(--yc-status-booked); }
+.p02-legend-item[data-s="使用中"] .p02-legend-swatch { background: var(--yc-status-using); }
+.p02-legend-item[data-s="临时保留"] .p02-legend-swatch { background: var(--yc-status-hold); }
+.p02-legend-item[data-s="暂停使用"] .p02-legend-swatch { background: var(--yc-status-paused); }
+.p02-legend-item p { margin: 0; font-size: .74rem; color: var(--yc-text-faint); line-height: 1.5; }
+.p02-legend-note { margin: 12px 0 0; font-size: .78rem; color: var(--yc-text-faint); }
+
+/* 空闲概览 */
+.p02-over-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 22px; align-items: center; }
+.p02-over-num { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.p02-over-num strong { font-size: 2.1rem; font-family: var(--yc-font-ui); color: var(--yc-success); line-height: 1.1; }
+.p02-over-num span { color: var(--yc-text-sub); font-size: .9rem; }
+.p02-over-rooms { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.p02-crowd { display: grid; gap: 6px; }
+.p02-crowd-head { display: flex; justify-content: space-between; font-size: .82rem; color: var(--yc-text-sub); }
+.p02-crowd-head strong { font-family: var(--yc-font-ui); }
+.p02-crowd-bar { height: 12px; border-radius: 6px; background: var(--yc-surface-3); border: 1px solid var(--yc-border); overflow: hidden; }
+.p02-crowd-fill { height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--yc-success), var(--yc-warning)); transition: width .5s ease; }
+.p02-crowd-fill[data-level="繁忙"] { background: linear-gradient(90deg, var(--yc-warning), var(--yc-error)); }
+.p02-crowd-fill[data-level="舒缓"] { background: linear-gradient(90deg, var(--yc-accent), var(--yc-success)); }
+.p02-crowd-scale { display: flex; justify-content: space-between; font-size: .7rem; color: var(--yc-text-faint); font-family: var(--yc-font-ui); }
+.p02-over-foot { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--yc-border-strong); }
+
+/* ---------- P02-02 详情列表页 ---------- */
+.p02-detail-wrap {
+  display: grid; grid-template-columns: 252px minmax(0, 1fr);
+  grid-template-areas: "filter list" "filter tags" "filter preview";
+  gap: var(--yc-gap); align-items: start; margin-bottom: 48px;
+}
+.p02-filter { grid-area: filter; display: grid; gap: 14px; padding: 20px; }
+.p02-filter-title { margin: 0; font-size: .95rem; font-weight: 700; }
+.p02-facet { display: grid; gap: 6px; }
+.p02-facet label { display: flex; align-items: center; gap: 8px; font-size: .86rem; color: var(--yc-text-sub); cursor: pointer; }
+.p02-facet input { accent-color: var(--yc-primary); width: 15px; height: 15px; }
+.p02-facet .p02-facet-count { margin-left: auto; font-size: .74rem; color: var(--yc-text-faint); font-family: var(--yc-font-ui); }
+.p02-list-card { grid-area: list; padding: 20px; min-width: 0; }
+.p02-list-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.p02-list-head h2 { margin: 0; font-size: 1.1rem; }
+.p02-list-head .p02-list-count { margin-left: auto; font-size: .82rem; color: var(--yc-text-faint); font-family: var(--yc-font-ui); }
+.p02-list-count strong { color: var(--yc-success); font-size: .95rem; }
+.p02-list-summary { font-size: .84rem; color: var(--yc-text-sub); margin: 0 0 12px; }
+.p02-seat-list { max-height: 520px; padding-right: 6px; display: grid; gap: 8px; align-content: start; }
+.p02-seat-row {
+  width: 100%; text-align: left; display: grid;
+  grid-template-columns: 108px minmax(0, 1.5fr) minmax(0, 1fr) auto;
+  gap: 10px; align-items: center; padding: 10px 14px;
+  border: 1px solid var(--yc-border); border-radius: var(--yc-radius-sm);
+  background: var(--yc-surface); color: var(--yc-text);
+  font-family: inherit; font-size: inherit; line-height: inherit;
+  transition: transform var(--yc-motion), border-color var(--yc-motion), box-shadow var(--yc-motion);
+}
+.p02-seat-row:hover { transform: translateY(-1px); border-color: var(--yc-border-glow); box-shadow: var(--yc-shadow); }
+.p02-seat-row.is-selected { border-color: var(--yc-primary); box-shadow: 0 0 0 2px var(--yc-glow), var(--yc-shadow); }
+.p02-seat-id { font-family: var(--yc-font-ui); font-weight: 700; font-size: .86rem; display: flex; align-items: center; gap: 5px; }
+.p02-seat-id .p02-row-star { color: var(--yc-warning); font-size: .78rem; }
+.p02-seat-place { font-size: .84rem; color: var(--yc-text-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p02-seat-type { font-size: .78rem; color: var(--yc-text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p02-tags-strip { grid-area: tags; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 14px 18px; }
+.p02-tags-strip .p02-tags-title { font-size: .82rem; font-weight: 700; color: var(--yc-primary); margin-right: 4px; }
+.p02-tag-btn { border: 1px solid transparent; background: transparent; padding: 2px 6px; border-radius: 999px; transition: all var(--yc-motion); }
+.p02-tag-btn:hover { border-color: var(--yc-border-glow); }
+.p02-tag-btn.is-active { border-color: var(--yc-primary); box-shadow: 0 0 0 2px var(--yc-glow); }
+.p02-tag-btn .p02-tag-count { font-family: var(--yc-font-ui); font-size: .74rem; color: var(--yc-text-faint); margin-left: 4px; }
+.p02-preview { grid-area: preview; padding: 22px; }
+.p02-preview-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.p02-preview-head h2 { margin: 0; font-size: 1.15rem; font-family: var(--yc-font-ui); }
+.p02-preview-head .yc-btn { margin-left: auto; }
+.p02-preview-section { font-size: .82rem; font-weight: 700; color: var(--yc-primary); letter-spacing: 1px; margin: 14px 0 6px; }
+.p02-preview .p02-actions { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--yc-border-strong); }
+
+/* ---------- P02-03 预约页 ---------- */
+.p02-context {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 12px 18px; margin-bottom: var(--yc-gap);
+  border: 1px solid var(--yc-border); border-left: 4px solid var(--yc-primary);
+  border-radius: var(--yc-radius-sm); background: var(--yc-surface);
+  font-size: .9rem; color: var(--yc-text-sub);
+}
+.p02-context strong { color: var(--yc-text); font-family: var(--yc-font-ui); }
+.p02-book-wrap {
+  display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.2fr) minmax(0, .8fr);
+  grid-template-areas: "left mid right" "succ succ succ";
+  gap: var(--yc-gap); align-items: stretch; margin-bottom: var(--yc-gap);
+}
+.p02-book-wrap > * { min-width: 0; }
+.p02-book-col { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.p02-book-col--left { grid-area: left; }
+.p02-book-col--mid { grid-area: mid; }
+.p02-book-col--right { grid-area: right; }
+.p02-success { grid-area: succ; }
+.p02-book-col h2 { margin: 0; font-size: 1.05rem; }
+.p02-time-note {
+  margin-top: auto; padding: 12px 14px; font-size: .8rem; color: var(--yc-text-sub);
+  border: 1px dashed var(--yc-border-strong); border-radius: var(--yc-radius-sm);
+  background: var(--yc-surface-2);
+}
+.p02-time-note strong { color: var(--yc-primary); }
+.p02-confirm-box {
+  padding: 16px 18px; border: 1px solid var(--yc-border); border-radius: var(--yc-radius-sm);
+  background: linear-gradient(160deg, var(--yc-surface-2), var(--yc-surface-3));
+  display: grid; gap: 12px;
+}
+.p02-submit-col { align-items: stretch; }
+.p02-book-col--right .yc-btn--block { padding: 13px 18px; font-size: 1rem; }
+.p02-rules { margin: 0; padding-left: 1.3em; font-size: .82rem; color: var(--yc-text-sub); display: grid; gap: 6px; }
+.p02-rules strong { color: var(--yc-warning); }
+.p02-success { padding: 24px 26px; border-left: 4px solid var(--yc-success); }
+.p02-success--expired { border-left-color: var(--yc-error); }
+.p02-success-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.p02-success-head h2 { margin: 0; font-size: 1.2rem; color: var(--yc-success); }
+.p02-success--expired .p02-success-head h2 { color: var(--yc-error); }
+.p02-success-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 22px; align-items: center; }
+.p02-success-count { display: grid; gap: 4px; justify-items: center; padding: 14px; border: 1px dashed var(--yc-border-strong); border-radius: var(--yc-radius-sm); background: var(--yc-surface-2); }
+.p02-success-count .yc-countdown { font-size: 2rem; }
+.p02-success-count .yc-hint { font-size: .78rem; }
+.p02-success-foot { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--yc-border-strong); }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1100px) {
+  .p02-map-wrap { grid-template-columns: 220px minmax(0, 1fr); }
+  .p02-detail-wrap { grid-template-columns: 220px minmax(0, 1fr); }
+  .p02-book-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "left mid" "right right" "succ succ"; }
+  .p02-legend { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .p02-seat-row { grid-template-columns: 96px minmax(0, 1.4fr) auto; }
+  .p02-seat-type { display: none; }
+}
+@media (max-width: 900px) {
+  .p02-intro { grid-template-columns: 1fr; }
+  .p02-entries { grid-template-columns: 1fr; }
+  .p02-map-wrap { grid-template-columns: 1fr; grid-template-areas: "side" "map" "legend" "over"; }
+  .p02-map-side { position: static; }
+  .p02-detail-wrap { grid-template-columns: 1fr; grid-template-areas: "filter" "list" "tags" "preview"; }
+  .p02-filter { position: static; }
+  .p02-book-wrap { grid-template-columns: 1fr; grid-template-areas: "left" "mid" "right" "succ"; }
+  .p02-over-grid { grid-template-columns: 1fr; }
+  .p02-success-grid { grid-template-columns: 1fr; }
+  .p02-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .p02-seat-list { max-height: 420px; }
+  .p02-seat-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .p02-seat-row > .yc-tag { justify-self: start; }
+  .p02-seat-place { grid-column: 1 / -1; white-space: normal; }
+  .p02-reminder-count { margin-left: 0; }
+}

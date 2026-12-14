@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>消息与服务 - 云窗自习</title>
+<meta name="description" content="云窗自习消息与服务：系统通知、意见反馈、遗留物品协助与使用指南。">
+<link rel="icon" href="../favicon.ico">
+<script src="../js/intro-gate.js"></script>
+<script>(function(){try{var t=localStorage.getItem('yc-theme');t=t?JSON.parse(t):'system';document.documentElement.dataset.theme=(t==='system'||!t)?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/layout.css"><link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/pages/p04.css">
+</head>
+<body data-page="P04" data-base="../">
+  <div id="site-header"></div>
+<main class="yc-main yc-container p04-main">
+  <header class="yc-page-head">
+    <h1>消息与服务</h1>
+    <p>在这里查看系统通知、提交设施报修、申请遗留物品协助。</p>
+  </header>
+  <div id="p04-gate"></div>
+
+  <section data-block="P04-01" class="yc-card p04-hero p04-rise" aria-label="模块标题与说明">
+    <div class="p04-hero-seal" aria-hidden="true">
+      <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5"/><path d="M8 7h8M8 10.5h5"/></svg>
+    </div>
+    <div class="p04-hero-body">
+      <h2>消息与服务</h2>
+      <p class="p04-hero-lead">通过校内空间预约和现场使用记录，系统会发送预约结果、签到提醒、临时离座超时、结束使用等通知。你也可以在这里报修设施、申请遗留物品协助。</p>
+      <ul class="p04-services">
+        <li class="p04-service" data-kind="msg">
+          <span class="p04-service-name">消息通知</span>
+          <span class="p04-service-desc">系统公告、预约结果、签到提醒与违约处理通知集中触达。</span>
+        </li>
+        <li class="p04-service" data-kind="fb">
+          <span class="p04-service-name">意见反馈</span>
+          <span class="p04-service-desc">提交通用建议、问题反馈和设施报修，生成工单并可追踪处理状态。</span>
+        </li>
+        <li class="p04-service" data-kind="lost">
+          <span class="p04-service-name">遗留物品协助</span>
+          <span class="p04-service-desc">发现座位仅留物品无人时申请志愿者核实，不要自行翻动或带走他人物品。</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section data-block="P04-03" class="p04-unread p04-rise" style="--pd:.06s" id="p04-unread-bar" aria-label="未读消息提醒条"></section>
+
+  <section data-block="P04-02" class="p04-entries p04-rise" style="--pd:.12s" aria-label="二级页入口卡片组">
+    <a class="yc-card yc-card--hover p04-entry" href="p04-01.html">
+      <span class="p04-entry-title">消息中心页 <span class="p04-entry-arrow" aria-hidden="true">→</span></span>
+      <span class="p04-entry-desc">系统公告、意见反馈、使用指南和我的工单记录。</span>
+      <span class="p04-entry-preview" aria-hidden="true">
+        <span class="p04-mini-row"><i class="p04-mini-dot"></i><i class="p04-mini-line w70"></i><i class="p04-mini-chip"></i></span>
+        <span class="p04-mini-row"><i class="p04-mini-dot"></i><i class="p04-mini-line w55"></i><i class="p04-mini-chip"></i></span>
+        <span class="p04-mini-row"><i class="p04-mini-dot is-read"></i><i class="p04-mini-line w80"></i><i class="p04-mini-chip"></i></span>
+      </span>
+      <span class="p04-entry-meta" id="p04-meta-msg"></span>
+    </a>
+    <a class="yc-card yc-card--hover p04-entry" href="p04-02.html">
+      <span class="p04-entry-title">遗留物品服务页 <span class="p04-entry-arrow" aria-hidden="true">→</span></span>
+      <span class="p04-entry-desc">提交协助申请、查询处理进度和登记认领信息。</span>
+      <span class="p04-entry-preview" aria-hidden="true">
+        <span class="p04-mini-form"><i class="p04-mini-box"></i><i class="p04-mini-box"></i><i class="p04-mini-box"></i></span>
+        <span class="p04-mini-flow"><i></i><i></i><i></i><i></i></span>
+      </span>
+      <span class="p04-entry-meta" id="p04-meta-lost"></span>
+    </a>
+  </section>
+</main>
+  <div id="site-footer"></div>
+
+<script src="../data/notices.data.js"></script>
+<script src="../data/spaces.data.js"></script>
+<script src="../data/seats.data.js"></script>
+<script src="../data/credits-rules.data.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/pages/p04.js"></script>
+</body>
+</html>

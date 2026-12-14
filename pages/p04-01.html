@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>消息中心 - 云窗自习</title>
+<meta name="description" content="云窗自习消息中心：系统公告、意见反馈、使用指南与我的工单记录。">
+<link rel="icon" href="../favicon.ico">
+<script src="../js/intro-gate.js"></script>
+<script>(function(){try{var t=localStorage.getItem('yc-theme');t=t?JSON.parse(t):'system';document.documentElement.dataset.theme=(t==='system'||!t)?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/layout.css"><link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/pages/p04.css">
+<link rel="stylesheet" href="../css/pages/p04-01.css">
+</head>
+<body data-page="P04-01" data-base="../">
+  <div id="site-header"></div>
+<main class="yc-main yc-container p04-main">
+  <header class="yc-page-head">
+    <h1>消息中心</h1>
+    <p>集中查看公告、提交意见反馈、查询我的工单记录。</p>
+  </header>
+  <div id="p04-gate"></div>
+
+  <section data-block="P04-01-01" class="yc-card p04-notices p04-rise" aria-label="系统公告列表">
+    <div class="p04-card-head">
+      <h2>系统公告列表</h2>
+      <span class="p04-head-meta" id="p04-notice-count"></span>
+      <button class="yc-btn yc-btn--sm" type="button" id="p04-readall">全部标为已读</button>
+    </div>
+    <div class="p04-notice-list p04-scroll" id="p04-notice-list"></div>
+  </section>
+
+  <div class="p04-duo">
+    <section data-block="P04-01-02" class="yc-card p04-rise" style="--pd:.06s" aria-label="意见反馈表单">
+      <div class="p04-card-head">
+        <h2>意见反馈表单</h2>
+        <span class="p04-head-meta">提交后生成工单编号，可追踪处理状态</span>
+      </div>
+      <form id="p04-feedback-form" class="yc-form" data-photo-form novalidate>
+        <div class="p04-formgrid">
+          <div class="yc-field">
+            <label for="p04-fb-type">反馈类型</label>
+            <select id="p04-fb-type" name="type">
+              <option value="设施报修">设施报修</option>
+              <option value="通用建议">通用建议</option>
+              <option value="问题反馈">问题反馈</option>
+            </select>
+            <span class="yc-hint" id="p04-fb-type-hint">设施报修提交后将同步生成志愿者任务；通用建议由管理员处理。</span>
+          </div>
+          <div class="yc-field">
+            <label for="p04-fb-location">位置描述</label>
+            <input id="p04-fb-location" name="location" placeholder="如 图书馆三层 A 区 / 一教 101" autocomplete="off">
+          </div>
+          <div class="yc-field">
+            <label for="p04-fb-seat">座位编号</label>
+            <input id="p04-fb-seat" name="seat" placeholder="如 J1A-R1-01，可留空" autocomplete="off">
+            <span class="yc-hint" id="p04-fb-seat-hint"></span>
+          </div>
+          <div class="yc-field yc-field--full">
+            <label for="p04-fb-photo">现场照片</label>
+            <label class="p04-photo-drop" for="p04-fb-photo">
+              <b aria-hidden="true">＋</b><span>添加现场照片</span>
+              <input class="p04-photo-input" id="p04-fb-photo" type="file" accept="image/*" multiple data-photo-input>
+            </label>
+            <input type="hidden" name="photos" value="0">
+            <span class="yc-hint" data-photo-hint>最多 9 张，支持 JPG / PNG；选择后自动压缩，仅保存在本机浏览器。</span>
+            <div class="p04-photo-preview" data-photo-preview></div>
+          </div>
+          <div class="yc-field yc-field--full">
+            <label for="p04-fb-contact">联系方式</label>
+            <input id="p04-fb-contact" name="contact" value="站内消息" placeholder="站内消息 / 校园邮箱" autocomplete="off">
+          </div>
+          <div class="yc-field yc-field--full">
+            <label for="p04-fb-desc">问题描述</label>
+            <textarea id="p04-fb-desc" name="desc" placeholder="请具体描述问题发生的位置、现象和影响。" required></textarea>
+          </div>
+        </div>
+        <p class="yc-error-text" id="p04-fb-err" hidden></p>
+        <div class="p04-form-actions">
+          <button class="yc-btn yc-btn--primary" type="submit">提交反馈</button>
+          <span class="yc-hint">遇安全隐患请先联系现场管理人员。</span>
+        </div>
+      </form>
+      <div class="p04-okbox" id="p04-fb-ok" hidden>
+        <span>已提交，工单编号 <strong class="p04-ok-id" id="p04-fb-ok-id"></strong></span>
+        <button class="yc-btn yc-btn--sm" type="button" id="p04-fb-ok-go">查看我的工单 →</button>
+      </div>
+    </section>
+
+    <section data-block="P04-01-03" class="yc-card p04-rise" style="--pd:.12s" aria-label="使用指南入口">
+      <div class="p04-card-head">
+        <h2>使用指南入口</h2>
+        <span class="p04-head-meta">新手指南与常见问题</span>
+      </div>
+      <div class="p04-acc" id="p04-guide">
+        <div class="p04-acc-item is-open">
+          <button class="p04-acc-head" type="button" aria-expanded="true" aria-controls="p04-guide-1">
+            <span class="p04-acc-no">壹</span>
+            <span class="p04-acc-title">新手指南<small>五大模块与五步上手路径</small></span>
+            <span class="p04-acc-chevron" aria-hidden="true">▾</span>
+          </button>
+          <div class="p04-acc-body" id="p04-guide-1">
+            <p>云窗自习包含五个核心模块：空间预约与查询、座位使用管理、消息与服务、个人中心、自习社区。首次使用建议按以下顺序操作：</p>
+            <ol class="p04-steps">
+              <li>登录校园统一身份认证，完善个人中心的昵称与偏好。</li>
+              <li>在空间预约与查询中按楼宇、楼层筛选，查看座位平面图。</li>
+              <li>选择座位与预约时段，确认预约并留意签到时限。</li>
+              <li>到场扫码签到；中途离开使用临时离座，结束后主动结束使用。</li>
+              <li>在消息中心查看通知，在信用与记录中核对信用积分与违约记录。</li>
+            </ol>
+          </div>
+        </div>
+        <div class="p04-acc-item">
+          <button class="p04-acc-head" type="button" aria-expanded="false" aria-controls="p04-guide-2">
+            <span class="p04-acc-no">贰</span>
+            <span class="p04-acc-title">预约常见问题<small>提前 20 分钟取消 · 同一时段仅一条有效预约</small></span>
+            <span class="p04-acc-chevron" aria-hidden="true">▾</span>
+          </button>
+          <div class="p04-acc-body" id="p04-guide-2" hidden>
+            <dl class="p04-qa">
+              <dt>可以提前多久预约座位？</dt><dd>可预约当天及次日开放时段内的座位，具体以空间详情页为准。</dd>
+              <dt>可以同时预约多个座位吗？</dt><dd>同一时段仅保留一条有效预约，重复提交会提示冲突。</dd>
+              <dt>临时有事不能前往怎么办？</dt><dd>请在预约开始前 20 分钟以上取消预约；距开始不足 20 分钟不可取消。</dd>
+              <dt>取消预约会扣信用积分吗？</dt><dd>在规定时限内取消不扣分；超时未签到才会记违约。</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="p04-acc-item">
+          <button class="p04-acc-head" type="button" aria-expanded="false" aria-controls="p04-guide-3">
+            <span class="p04-acc-no">叁</span>
+            <span class="p04-acc-title">签到与临时离座常见问题<small>30 分钟签到时限 · 临时离座保留上限</small></span>
+            <span class="p04-acc-chevron" aria-hidden="true">▾</span>
+          </button>
+          <div class="p04-acc-body" id="p04-guide-3" hidden>
+            <dl class="p04-qa">
+              <dt>到场后多久内必须签到？</dt><dd>预约开始后 30 分钟内完成扫码签到，超时系统自动释放座位并记违约一次。</dd>
+              <dt>中途离开座位怎么办？</dt><dd>请先在座位使用管理页发起临时离座，座位将保留，倒计时结束前返回确认即可。</dd>
+              <dt>临时离座可以保留多久？</dt><dd>常规保留上限为 60 分钟；期末周等高峰时段可能缩短，以系统公告为准。</dd>
+              <dt>离开时只放物品不操作可以吗？</dt><dd>不可以。仅放置物品、未发起临时离座且长时间无人在场，经核实会按异常占座处理。</dd>
+              <dt>自习结束需要做什么？</dt><dd>请主动结束使用并带走全部个人物品，系统随即释放座位。</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="p04-acc-item">
+          <button class="p04-acc-head" type="button" aria-expanded="false" aria-controls="p04-guide-4">
+            <span class="p04-acc-no">肆</span>
+            <span class="p04-acc-title">意见反馈说明<small>反馈类型、必填项与处理时限</small></span>
+            <span class="p04-acc-chevron" aria-hidden="true">▾</span>
+          </button>
+          <div class="p04-acc-body" id="p04-guide-4" hidden>
+            <p>意见反馈分为通用建议、问题反馈和设施报修三类。提交后系统生成工单编号，可在“我的工单记录”中查看进度。</p>
+            <ul>
+              <li>通用建议与问题反馈由管理员处理，一般在 2 个工作日内回复。</li>
+              <li>设施报修会同步生成志愿者任务，由志愿者现场确认并跟进。</li>
+              <li>请尽量填写位置描述与座位编号，便于快速定位问题。</li>
+              <li>涉及安全隐患时，请先联系现场管理人员，再补充线上报修。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="p04-acc-item">
+          <button class="p04-acc-head" type="button" aria-expanded="false" aria-controls="p04-guide-5">
+            <span class="p04-acc-no">伍</span>
+            <span class="p04-acc-title">处理进度查询说明<small>工单状态链与认领提示</small></span>
+            <span class="p04-acc-chevron" aria-hidden="true">▾</span>
+          </button>
+          <div class="p04-acc-body" id="p04-guide-5" hidden>
+            <p>遗留物品协助与设施报修的处理状态依次为：待接单 → 处理中 → 已核实 → 已完成。</p>
+            <ul>
+              <li>已核实后，如物品暂存值班室，会在进度中显示保管地点与认领提示。</li>
+              <li>遗留物品保管期为 30 天，贵重物品按学校规定移交管理。</li>
+              <li>工单状态更新后，消息中心会出现“有更新”标记，打开即可同步。</li>
+              <li>对处理结果有异议，可在工单详情中查看核实说明，或通过意见反馈补充。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section data-block="P04-01-04" class="yc-card p04-rise" style="--pd:.18s" aria-label="我的工单记录入口">
+    <div class="p04-card-head">
+      <h2>我的工单记录</h2>
+      <span class="p04-head-meta" id="p04-ticket-count"></span>
+      <button class="yc-btn yc-btn--sm" type="button" id="p04-ack" hidden>同步进度并标记已读</button>
+    </div>
+    <div class="p04-ticket-list p04-scroll" id="p04-ticket-list"></div>
+    <p class="yc-hint p04-foot-hint">志愿者在「志愿者工作台 → 任务与请求」接单与处理；管理员可查看全部工单。</p>
+  </section>
+</main>
+  <div id="site-footer"></div>
+
+<script src="../data/notices.data.js"></script>
+<script src="../data/spaces.data.js"></script>
+<script src="../data/seats.data.js"></script>
+<script src="../data/credits-rules.data.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/pages/p04.js"></script>
+<script src="../js/pages/p04-photos.js"></script>
+<script src="../js/pages/p04-01.js"></script>
+</body>
+</html>

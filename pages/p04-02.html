@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>遗留物品服务 - 云窗自习</title>
+<meta name="description" content="云窗自习遗留物品服务：协助申请、处理进度、登记与认领提示。">
+<link rel="icon" href="../favicon.ico">
+<script src="../js/intro-gate.js"></script>
+<script>(function(){try{var t=localStorage.getItem('yc-theme');t=t?JSON.parse(t):'system';document.documentElement.dataset.theme=(t==='system'||!t)?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/layout.css"><link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/pages/p04.css">
+<link rel="stylesheet" href="../css/pages/p04-02.css">
+</head>
+<body data-page="P04-02" data-base="../">
+  <div id="site-header"></div>
+<main class="yc-main yc-container p04-main">
+  <header class="yc-page-head">
+    <h1>遗留物品服务</h1>
+    <p>申请志愿者核实遗留物品，查询处理进度和认领信息。</p>
+  </header>
+  <div id="p04-gate"></div>
+
+  <div class="p04-duo p04-duo--lost">
+    <section data-block="P04-02-02" class="yc-card p04-rise" aria-label="协助申请表单">
+      <div class="p04-card-head">
+        <h2>协助申请表单</h2>
+        <span class="p04-head-meta">提交后生成 YW 编号并进入志愿者任务队列</span>
+      </div>
+      <form id="p04-lost-form" class="yc-form" data-photo-form novalidate>
+        <div class="p04-formgrid">
+          <div class="yc-field">
+            <label for="p04-ls-space">自习空间</label>
+            <select id="p04-ls-space" name="space"></select>
+          </div>
+          <div class="yc-field">
+            <label for="p04-ls-area">楼层 / 区域</label>
+            <input id="p04-ls-area" name="area" placeholder="如 三层 A 区" autocomplete="off">
+          </div>
+          <div class="yc-field">
+            <label for="p04-ls-seat">座位编号</label>
+            <input id="p04-ls-seat" name="seat" placeholder="如 J1A-R1-01，可留空" autocomplete="off">
+            <span class="yc-hint" id="p04-ls-seat-hint"></span>
+          </div>
+          <div class="yc-field">
+            <label for="p04-ls-kind">物品类型</label>
+            <select id="p04-ls-kind" name="kind">
+              <option value="电子设备">电子设备</option>
+              <option value="书籍文具">书籍文具</option>
+              <option value="水杯餐具">水杯餐具</option>
+              <option value="衣物包袋">衣物包袋</option>
+              <option value="证件卡片">证件卡片</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+          <div class="yc-field yc-field--full">
+            <label for="p04-ls-photo">现场照片</label>
+            <label class="p04-photo-drop" for="p04-ls-photo">
+              <b aria-hidden="true">＋</b><span>添加现场照片</span>
+              <input class="p04-photo-input" id="p04-ls-photo" type="file" accept="image/*" multiple data-photo-input>
+            </label>
+            <input type="hidden" name="photos" value="0">
+            <span class="yc-hint" data-photo-hint>最多 9 张，支持 JPG / PNG；选择后自动压缩，仅保存在本机浏览器。</span>
+            <div class="p04-photo-preview" data-photo-preview></div>
+          </div>
+          <div class="yc-field">
+            <label for="p04-ls-contact">联系方式</label>
+            <input id="p04-ls-contact" name="contact" value="站内消息" placeholder="站内消息 / 校园邮箱" autocomplete="off">
+          </div>
+          <div class="yc-field yc-field--full">
+            <label for="p04-ls-desc">情况描述</label>
+            <textarea id="p04-ls-desc" name="desc" placeholder="请描述物品外观、数量、在场时长，以及是否已发起临时离座。" required></textarea>
+          </div>
+        </div>
+        <p class="yc-error-text" id="p04-ls-err" hidden></p>
+        <div class="p04-form-actions">
+          <button class="yc-btn yc-btn--primary" type="submit">提交协助申请</button>
+          <span class="yc-hint">贵重物品建议同步联系值班室。</span>
+        </div>
+      </form>
+      <div class="p04-okbox" id="p04-ls-ok" hidden>
+        <span>申请已提交，编号 <strong class="p04-ok-id" id="p04-ls-ok-id"></strong></span>
+        <button class="yc-btn yc-btn--sm" type="button" id="p04-ls-ok-go">查看处理进度 →</button>
+      </div>
+    </section>
+
+    <aside data-block="P04-02-01" class="yc-card p04-rise" style="--pd:.06s" aria-label="协助申请说明">
+      <div class="p04-card-head"><h2>协助申请说明</h2></div>
+      <h3 class="p04-rules-title p04-rules-title--ok">可申请情形</h3>
+      <ul class="p04-rules-list">
+        <li>座位仅有物品、长时间无人在场，且未查到临时离座记录。</li>
+        <li>发现他人遗留的电子设备、证件卡片、书籍文具等物品。</li>
+        <li>本人离座后返回，发现物品位置异常或需要志愿者协助核实。</li>
+      </ul>
+      <h3 class="p04-rules-title p04-rules-title--no">不可申请情形</h3>
+      <ul class="p04-rules-list">
+        <li>本人临时离座期间，要求他人不得使用该座位。</li>
+        <li>因个人纠纷要求志愿者评判或处置他人物品。</li>
+        <li>已经确认失主且双方可自行交接的一般物品。</li>
+      </ul>
+      <h3 class="p04-rules-title">处理原则</h3>
+      <ul class="p04-rules-list">
+        <li>志愿者到场复核，必要时联系空间值班人员共同处理。</li>
+        <li>遗留物品保管期为 30 天，贵重物品按学校规定移交管理。</li>
+        <li>核实为异常占座的，座位恢复空闲，并移交管理员复核信用记录。</li>
+      </ul>
+      <div class="p04-warn">
+        <strong>重要提示</strong>
+        <p>不要自行翻动、拿取或带走他人物品；请保留现场原状，等待志愿者核实。</p>
+      </div>
+    </aside>
+  </div>
+
+  <section data-block="P04-02-03" class="yc-card p04-rise" style="--pd:.12s" aria-label="处理进度与结果展示">
+    <div class="p04-card-head">
+      <h2>处理进度与结果展示</h2>
+      <span class="p04-head-meta" id="p04-req-count"></span>
+    </div>
+    <div class="p04-req-list" id="p04-req-list"></div>
+  </section>
+
+  <section data-block="P04-02-04" class="yc-card p04-rise" style="--pd:.18s" aria-label="物品登记与认领提示">
+    <div class="p04-card-head">
+      <h2>物品登记与认领提示</h2>
+      <span class="p04-head-meta">仅展示已核实且登记保管地点的记录</span>
+    </div>
+    <div id="p04-claim"></div>
+  </section>
+</main>
+  <div id="site-footer"></div>
+
+<script src="../data/notices.data.js"></script>
+<script src="../data/spaces.data.js"></script>
+<script src="../data/seats.data.js"></script>
+<script src="../data/credits-rules.data.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/pages/p04.js"></script>
+<script src="../js/pages/p04-photos.js"></script>
+<script src="../js/pages/p04-02.js"></script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云窗自习 · 个人管理中心</title>
+  <meta name="description" content="志愿者个人管理中心：工作信息卡、日常巡检记录、交接记录与结束志愿服务。">
+  <script src="../js/intro-gate.js"></script>
+  <script>
+    try {
+      var t = localStorage.getItem('yc-theme');
+      document.documentElement.dataset.theme = t || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages/p07.css">
+</head>
+<body data-page="P07-02" data-base="../">
+  <div id="site-header"></div>
+
+  <main class="yc-main yc-container">
+    <div class="yc-page-head">
+      <h1>个人管理中心</h1>
+      <p>工作档案 → 过程留痕 → 交接传递 → 结束服务，完整服务周期闭环</p>
+    </div>
+    <div id="p07-gate"></div>
+
+    <div class="p07-rows">
+      <!-- P07-02-01 工作信息卡 -->
+      <section data-block="P07-02-01" class="yc-card p07-row p07-rise" aria-label="工作信息卡">
+        <div class="p07-row-head">
+          <span class="p07-row-no">P07-02-01</span>
+          <h2>工作信息卡</h2>
+          <p>工作编号、分管区域、服务时长与志愿星级的认定口径见志愿者服务说明。</p>
+        </div>
+        <div class="p07-row-body">
+          <dl class="p07-workinfo">
+            <div class="p07-workinfo-cell"><dt>工作编号</dt><dd id="p07-wi-id"></dd></div>
+            <div class="p07-workinfo-cell"><dt>分管区域</dt><dd id="p07-wi-area" style="font-size:.86rem;font-family:var(--yc-font)"></dd></div>
+            <div class="p07-workinfo-cell"><dt>服务时长</dt><dd><span id="p07-wi-hours"></span> <small>小时</small></dd></div>
+            <div class="p07-workinfo-cell"><dt>志愿星级</dt><dd id="p07-wi-stars"></dd></div>
+            <div class="p07-workinfo-note">已完成任务 <strong id="p07-wi-done">0</strong> 项 · 未闭环 <strong id="p07-wi-open">0</strong> 项；服务时长含历史 26.5 小时，每闭环 1 项任务计 0.8 小时。</div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- P07-02-02 日常巡检记录 -->
+      <section data-block="P07-02-02" class="yc-card p07-row p07-rise" style="--pd:.06s" aria-label="日常巡检记录">
+        <div class="p07-row-head">
+          <span class="p07-row-no">P07-02-02</span>
+          <h2>日常巡检记录</h2>
+          <p>填写与查看巡检记录：时间、地点、任务编号、结论与照片数量。</p>
+        </div>
+        <div class="p07-row-body">
+          <div id="p07-patrol-list"></div>
+          <form class="p07-form" id="p07-patrol-form">
+            <div class="yc-field">
+              <label for="p07-p-at">巡检时间</label>
+              <input type="datetime-local" id="p07-p-at" name="at" required>
+            </div>
+            <div class="yc-field">
+              <label for="p07-p-place">巡检地点</label>
+              <select id="p07-p-place" name="place" required>
+                <option>第三教学楼 · 一层大厅</option>
+                <option>第三教学楼 · 二层自习区</option>
+                <option>新太阳学生中心 · 一层西侧</option>
+                <option>第一教学楼 · 101</option>
+                <option>第二教学楼 · 203</option>
+              </select>
+            </div>
+            <div class="yc-field">
+              <label for="p07-p-task">关联任务编号</label>
+              <select id="p07-p-task" name="task"></select>
+            </div>
+            <div class="yc-field">
+              <label for="p07-p-conclusion">巡检结论</label>
+              <select id="p07-p-conclusion" name="conclusion">
+                <option>正常</option>
+                <option>物品遗留</option>
+                <option>异常占座</option>
+                <option>设施故障</option>
+              </select>
+            </div>
+            <div class="yc-field">
+              <label for="p07-p-photos">照片数量</label>
+              <input type="number" id="p07-p-photos" name="photos" min="0" max="9" value="1">
+            </div>
+            <div class="yc-field">
+              <label for="p07-p-note">备注</label>
+              <input id="p07-p-note" name="note" placeholder="现场情况与已采取措施（选填）">
+            </div>
+            <div class="p07-form-actions">
+              <button class="yc-btn yc-btn--primary" type="submit">保存巡检记录</button>
+              <span class="yc-hint">发现设施故障：除巡检留痕外，请经<a href="p04-01.html?tab=feedback">意见反馈 · 设施报修</a>提交工单（位置、故障表现、照片必填），勿自行拆修。</span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- P07-02-03 交接记录 -->
+      <section data-block="P07-02-03" class="yc-card p07-row p07-rise" style="--pd:.12s" aria-label="交接记录">
+        <div class="p07-row-head">
+          <span class="p07-row-no">P07-02-03</span>
+          <h2>交接记录</h2>
+          <p>未闭环任务逐条移交，记录卡点与下一步处理人；退岗审批前逐条核对。</p>
+        </div>
+        <div class="p07-row-body">
+          <div class="p07-section-label">待移交 · 我的未闭环任务（<span id="p07-handover-count">0</span>）</div>
+          <div id="p07-handover-open"></div>
+          <div class="p07-section-label">交接留痕</div>
+          <div class="p07-handover-list" id="p07-handover-rec"></div>
+        </div>
+      </section>
+
+      <!-- P07-02-04 结束志愿服务 -->
+      <section data-block="P07-02-04" class="yc-card p07-row p07-rise" style="--pd:.18s" aria-label="结束志愿服务">
+        <div class="p07-row-head">
+          <span class="p07-row-no">P07-02-04</span>
+          <h2>结束志愿服务</h2>
+          <p>提交退岗申请，完成工作交接，形成服务周期闭环。</p>
+        </div>
+        <div class="p07-row-body">
+          <ul class="p07-exit-rules">
+            <li>未闭环任务须逐条移交并记录卡点，否则退岗申请不予受理；</li>
+            <li>退岗须核对服务时长、已完成任务与交接记录，提交后由管理者审批；</li>
+            <li>审批通过后志愿者身份回收，工作档案与记录保留可追溯。</li>
+          </ul>
+          <div id="p07-exit"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../data/spaces.data.js"></script>
+  <script src="../data/seats.data.js"></script>
+  <script src="../data/notices.data.js"></script>
+  <script src="../data/tasks.data.js"></script>
+  <script src="../js/core.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/pages/p07.js"></script>
+</body>
+</html>

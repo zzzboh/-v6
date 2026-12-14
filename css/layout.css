@@ -1,0 +1,233 @@
+/* ============================================================
+   layout.css — 导航、页脚、栅格、卡片、左右分栏
+   公共文件，仅吴迪可修改
+   ============================================================ */
+
+/* ---------- 顶部全局导航（P01-01，全站复用） ---------- */
+.yc-header {
+  position: sticky; top: 0; z-index: 100;
+  height: var(--yc-nav-h);
+  background: var(--yc-surface);
+  border-bottom: 1px solid var(--yc-border);
+  box-shadow: var(--yc-shadow);
+}
+
+/* 浅色主题：顶部导航切为主按钮同款深青→墨蓝渐变 */
+:root:not([data-theme="dark"]) .yc-header {
+  background: var(--yc-nav-grad);
+  border-bottom-color: transparent;
+}
+:root:not([data-theme="dark"]) .yc-logo,
+:root:not([data-theme="dark"]) .yc-nav a,
+:root:not([data-theme="dark"]) .yc-header-actions a,
+:root:not([data-theme="dark"]) .yc-icon-btn {
+  color: var(--yc-nav-fg);
+}
+:root:not([data-theme="dark"]) .yc-icon-btn {
+  border-color: rgba(255, 255, 255, .45);
+}
+:root:not([data-theme="dark"]) .yc-icon-btn:hover {
+  border-color: rgba(255, 255, 255, .75);
+  background-color: var(--yc-nav-underlay);
+}
+:root:not([data-theme="dark"]) .yc-nav a:hover,
+:root:not([data-theme="dark"]) .yc-nav a.is-active {
+  color: var(--yc-nav-fg-active);
+  text-decoration: none;
+}
+:root:not([data-theme="dark"]) .yc-nav a.is-active {
+  box-shadow: inset 0 -2px 0 rgba(255, 255, 255, .55);
+}
+.yc-header-inner {
+  max-width: none; width: 100%; height: 100%;
+  padding: 0 10px;
+  display: flex; align-items: center; gap: 14px;
+}
+.yc-logo {
+  display: flex; align-items: center; gap: 9px;
+  color: var(--yc-text); font-weight: 700; white-space: nowrap;
+}
+.yc-logo:hover { text-decoration: none; }
+.yc-logo > span {
+  font-family: var(--yc-font-lisu);
+  font-size: 1.45em;
+  letter-spacing: .06em;
+}
+.yc-logo img { width: 44px; height: 44px; object-fit: contain; border-radius: 50%; }
+.yc-logo .logo-dark { display: none; }
+:root[data-theme="dark"] .yc-logo .logo-light { display: none; }
+:root[data-theme="dark"] .yc-logo .logo-dark { display: block; }
+
+.yc-nav {
+  display: flex; align-items: center;
+  gap: clamp(4px, 1.2vw, 18px);
+  flex: 1 1 auto; min-width: 0;
+  margin-inline: clamp(12px, 2.2vw, 40px);
+  flex-wrap: nowrap; overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.yc-nav::-webkit-scrollbar { display: none; }
+.yc-nav a {
+  flex: 1 1 0; min-width: 0; text-align: center;
+  color: var(--yc-text-sub); padding: 9px clamp(8px, 1vw, 14px);
+  font-size: 1.05rem; white-space: nowrap;
+}
+.yc-nav a:hover { color: var(--yc-primary); text-decoration: none; }
+.yc-nav a.is-active { color: var(--yc-primary); font-weight: 700; }
+
+.yc-header-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.yc-header-actions a { font-size: .9rem; color: var(--yc-text-sub); white-space: nowrap; }
+.yc-icon-btn {
+  background: transparent; border: 1px solid var(--yc-border);
+  width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 1.05rem;
+  color: var(--yc-text); transition: all var(--yc-motion);
+}
+.yc-icon-btn:hover { border-color: var(--yc-primary); background-color: var(--yc-primary-soft); }
+.yc-badge {
+  display: inline-block; min-width: 16px; height: 16px; padding: 0 4px;
+  background: var(--yc-error); color: #fff; border-radius: 8px;
+  font-size: .68rem; line-height: 16px; text-align: center; font-family: var(--yc-font-ui);
+  vertical-align: 1px;
+}
+
+/* 导航交互元素 hover：光在文字之下，isolation 不可删（否则 z-index:-1 掉到导航背后）；logo 不参与任何 hover 交互 */
+.yc-nav a, .yc-header-actions a, .yc-icon-btn {
+  position: relative;
+  isolation: isolate;
+}
+.yc-icon-btn::after,
+.yc-nav a::after, .yc-header-actions a::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  transition: transform var(--yc-motion) ease, opacity var(--yc-motion) ease;
+}
+/* 主题按钮：线性光自底部上涌，保持现状 */
+.yc-icon-btn::after {
+  inset: 0;
+  background: linear-gradient(to top, var(--yc-nav-glow) 0%, var(--yc-nav-glow-mid) 45%, transparent 100%);
+  transform: translateY(100%);
+  opacity: 0;
+}
+.yc-icon-btn:hover::after {
+  transform: translateY(0);
+  opacity: 1;
+}
+/* 中部菜单项：径向光束，向每项正下方中心聚拢后向上散开 */
+.yc-nav a::after {
+  inset: 0;
+  background: radial-gradient(95% 165% at 50% 118%,
+    var(--yc-nav-glow) 0%, var(--yc-nav-glow-mid) 42%, transparent 78%);
+  transform: translateY(100%);
+  opacity: 0;
+}
+.yc-nav a:hover::after, .yc-nav a:focus-visible::after {
+  transform: translateY(0);
+  opacity: 1;
+}
+/* 右侧登录/消息：hover 时下方浮出一条横线（覆盖全局 a:hover 下划线，避免两条线） */
+.yc-header-actions a::after {
+  inset: auto 0 2px 0;
+  height: 2px;
+  background: var(--yc-nav-fg);
+  transform: scaleX(0);
+  transform-origin: center;
+  opacity: 1;
+}
+.yc-header-actions a:hover { text-decoration: none; }
+.yc-header-actions a:hover::after { transform: scaleX(1); }
+:root[data-theme="dark"] .yc-header-actions a::after { background: var(--yc-primary); }
+.yc-nav a, .yc-icon-btn { overflow: hidden; }
+.yc-icon-btn { border-radius: var(--yc-radius-sm); }
+.yc-icon-btn { border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) {
+  .yc-nav a::after,
+  .yc-header-actions a::after, .yc-icon-btn::after { transition: none; }
+}
+
+/* ---------- 页脚（P01-05，全站复用） ---------- */
+.yc-footer {
+  min-height: var(--yc-footer-h);
+  position: relative; z-index: 1;
+  border-top: 1px solid var(--yc-border);
+  background: var(--yc-surface);
+  display: flex; align-items: center; justify-content: center;
+  gap: 22px; flex-wrap: wrap; padding: 16px 20px;
+  color: var(--yc-text-sub); font-size: .9rem;
+}
+.yc-footer a { color: var(--yc-text-sub); }
+.yc-footer a:hover { color: var(--yc-primary); }
+.yc-footer .yc-copy { color: var(--yc-text-faint); }
+
+/* ---------- 栅格与卡片 ---------- */
+.yc-grid { display: grid; gap: var(--yc-gap); }
+.yc-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.yc-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.yc-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.yc-grid-2x2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+
+.yc-card {
+  background: linear-gradient(155deg, var(--yc-surface) 0%, var(--yc-surface-2) 100%);
+  border: 1px solid var(--yc-border);
+  border-radius: var(--yc-radius);
+  box-shadow: var(--yc-shadow);
+  padding: 20px;
+  transition: transform var(--yc-motion), box-shadow var(--yc-motion), border-color var(--yc-motion);
+}
+.yc-card--hover:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--yc-shadow-strong);
+  border-color: var(--yc-border-glow);
+}
+.yc-card-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 14px; }
+
+/* 左右分栏（P02-02、P05 等） */
+.yc-split { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--yc-gap); align-items: start; }
+.yc-split--reverse { grid-template-columns: minmax(0, 1fr) 300px; }
+.yc-aside {
+  background: var(--yc-surface); border: 1px solid var(--yc-border);
+  border-radius: var(--yc-radius); padding: 18px; position: sticky; top: calc(var(--yc-nav-h) + 16px);
+}
+
+/* 区块通用包裹（data-block 容器由各页自行声明） */
+[data-block] { scroll-margin-top: calc(var(--yc-nav-h) + 16px); }
+
+/* ---------- 面包屑导航（core.js 动态注入，P01 首页不显示） ---------- */
+.yc-breadcrumb {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  margin: 0 0 18px; padding: 2px 0 0;
+  font-family: var(--yc-font-ui); font-size: .9rem; line-height: 1.5;
+  color: var(--yc-text-sub);
+  animation: none;
+}
+.yc-breadcrumb a {
+  color: var(--yc-text-sub); text-decoration: none;
+  padding: 2px 6px; border-radius: var(--yc-radius-sm);
+  transition: color var(--yc-motion), background-color var(--yc-motion);
+}
+.yc-breadcrumb a:hover {
+  color: var(--yc-primary); background: var(--yc-primary-soft); text-decoration: none;
+}
+.yc-breadcrumb-sep { color: var(--yc-text-faint); user-select: none; }
+.yc-breadcrumb-current { color: var(--yc-primary); font-weight: 600; padding: 2px 6px; }
+
+/* 响应式 */
+@media (max-width: 1100px) {
+  .yc-nav { margin-inline: clamp(8px, 1.5vw, 20px); }
+  .yc-nav a { flex: 0 0 auto; padding: 9px 8px; font-size: 1rem; }
+}
+@media (max-width: 900px) {
+  .yc-grid-2, .yc-grid-3, .yc-grid-4 { grid-template-columns: 1fr; }
+  .yc-split, .yc-split--reverse { grid-template-columns: 1fr; }
+  .yc-aside { position: static; }
+  .yc-nav { gap: 4px; font-size: .92rem; margin-inline: 8px; }
+  .yc-nav a { flex: 0 0 auto; padding: 8px 10px; font-size: .92rem; }
+  .yc-header-inner { gap: 8px; padding: 0 8px; }
+  .yc-header-actions { gap: 8px; }
+  .yc-logo span { display: none; }
+  .yc-breadcrumb { gap: 5px; font-size: .82rem; margin-bottom: 14px; }
+  .yc-breadcrumb a, .yc-breadcrumb-current { padding: 2px 4px; }
+}

@@ -1,0 +1,106 @@
+/* ============================================================
+   base.css — 重置、字体、基础排版、工具类
+   公共文件，仅吴迪可修改
+   ============================================================ */
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--yc-font);
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--yc-text);
+  background-color: var(--yc-bg);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color var(--yc-motion) ease, color var(--yc-motion) ease;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 流动云/星云层：三层柔光晕染，靠 transform 平移缩放驱动，浅色流云/深色星云共用 */
+body::before {
+  content: "";
+  position: fixed; inset: -20%;
+  z-index: 0; pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 34% 28% at 30% 34%, var(--yc-nebula-2), transparent 64%),
+    radial-gradient(ellipse 32% 26% at 70% 34%, var(--yc-nebula-1), transparent 62%),
+    radial-gradient(ellipse 38% 30% at 50% 26%, var(--yc-nebula-3), transparent 66%);
+  background-repeat: no-repeat;
+  transform-origin: 50% 50%;
+  animation: yc-nebula-drift 12s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes yc-nebula-drift {
+  0%   { transform: translate3d(-8%, -4%, 0) scale(1); }
+  100% { transform: translate3d(8%, 5%, 0) scale(1.18); }
+}
+:root[data-theme="dark"] body::before { animation-duration: 18s; }
+/* 深色主题已由 Canvas 银河接管背景，关掉旧星云晕染，避免与星云底纹叠加显脏 */
+:root[data-theme="dark"] body::before { display: none; }
+
+h1, h2, h3, h4 { font-weight: 700; line-height: 1.35; margin: 0 0 .6em; }
+h1 { font-size: 1.9rem; }
+h2 { font-size: 1.45rem; }
+h3 { font-size: 1.18rem; }
+p  { margin: 0 0 1em; }
+a  { color: var(--yc-primary); text-decoration: none; transition: color var(--yc-motion); }
+a:hover { color: var(--yc-primary-2); text-decoration: underline; }
+img { max-width: 100%; height: auto; display: block; }
+button, input, select, textarea { font-family: inherit; font-size: inherit; }
+button { cursor: pointer; }
+ul, ol { margin: 0 0 1em; padding-left: 1.6em; }
+
+:focus-visible { outline: 2px solid var(--yc-primary); outline-offset: 2px; }
+
+/* 工具类 */
+.yc-container {
+  width: 100%;
+  max-width: var(--yc-maxw);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.yc-main { flex: 1; width: 100%; position: relative; z-index: 1; }
+.yc-muted { color: var(--yc-text-sub); }
+.yc-faint { color: var(--yc-text-faint); }
+.yc-small { font-size: .88rem; }
+.yc-center { text-align: center; }
+.yc-right { text-align: right; }
+.yc-mt-0 { margin-top: 0; }
+.yc-mb-0 { margin-bottom: 0; }
+.yc-hidden { display: none !important; }
+.yc-sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+.yc-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 页面标题带 */
+.yc-page-head {
+  padding: 26px 0 10px;
+  border-bottom: 1px solid var(--yc-border);
+  margin-bottom: 24px;
+}
+.yc-page-head h1 { margin-bottom: .25em; }
+.yc-page-head p { color: var(--yc-text-sub); margin-bottom: 0; }
+
+/* 星云流动的动态减弱偏好 */
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; }
+}
+
+/* ---------- 全站入场：主内容淡入上浮 ---------- */
+@keyframes yc-page-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+:where(.yc-main) > * {
+  animation: yc-page-rise .5s ease;
+  animation-delay: var(--yc-rise-delay, 0s);
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.yc-main) > * { animation: none; }
+}

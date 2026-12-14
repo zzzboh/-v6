@@ -1,0 +1,159 @@
+/* ============================================================
+   tokens.css — 云窗自习 双主题设计变量
+   浅色：国画清雅（宣纸象牙白 + 宣纸青/远黛青 + 浅荷绿）
+   深色：银河自习室（午夜蓝 + 深海蓝 + 星蓝/星粉紫）
+   公共文件，仅吴迪可修改；其他成员请写自己的 css/pages/pXX.css
+   ============================================================ */
+
+:root {
+  /* 基础色板 · 浅色（默认）· 宣纸原色暖调 */
+  --yc-bg:            #DCD5C4;  /* 暖褐米底（桌面，比卡片明显深） */
+  --yc-surface:       #FFFDF7;  /* 浅暖白卡（象牙白，与背景拉开明度差） */
+  --yc-surface-2:     #F1EBDC;  /* 次级面 */
+  --yc-text:          #2E3A35;  /* 远黛墨 */
+  --yc-text-sub:      #47554D;
+  --yc-text-faint:    #546056;
+  --yc-primary:       #2A6661;  /* 宣纸青（微调保证深底上对比度达标） */
+  --yc-primary-2:     #284F5C;  /* 远黛青 */
+  --yc-primary-soft:  #DCEBE6;
+  --yc-accent:        #8FBF9F;  /* 浅荷绿 */
+  --yc-border:        #DED9C9;
+  --yc-border-strong: #B8AF98;
+  --yc-shadow:        0 6px 20px rgba(70, 55, 35, .16);
+  --yc-shadow-strong: 0 12px 32px rgba(70, 55, 35, .26);
+  --yc-overlay:       rgba(46, 58, 53, .50);
+
+  /* 首页专用：玻璃面板与地图标注（底图为固定浅色水彩，两主题文字同色保证对比） */
+  --yc-glass-bg:          rgba(255, 253, 247, .72);
+  --yc-glass-clear:       rgba(255, 253, 247, .36);  /* 首页右侧强透明玻璃：仅 P01 公告/星标使用 */
+  --yc-frame-stroke:      #284F5C;  /* 星标边框：浅色深青（同远黛青） */
+  --yc-map-label-fill:    #FFFFFF;
+  --yc-map-label-stroke:  #2A3A2A;
+  --yc-map-paper:         #E8ECDD;  /* 地图留白纸色，与底图水彩纸底接近 */
+
+  /* 层次扩展色 · 浅色（宣纸的阴阳面） */
+  --yc-deep:          #D2C9B4;  /* 最深：纸背 */
+  --yc-surface-3:     #E8E0CE;  /* 第三层表面 */
+  --yc-accent-2:      #7C9CB6;  /* 第二点缀：远山青灰 */
+  --yc-glow:          rgba(120, 100, 60, .12);  /* 暖柔光 */
+  --yc-border-glow:   #8FBF9F;
+  --yc-nebula-1:      rgba(150, 140, 110, .40);  /* 暖调晕染（可见） */
+  --yc-nebula-2:      rgba(95, 145, 120, .42);   /* 浅荷绿晕染（可见） */
+  --yc-nebula-3:      rgba(47, 111, 106, .32);   /* 宣纸青晕染（可见） */
+
+  /* 星图配色（浅色兜底；深色主题在下方覆盖） */
+  --yc-star-line:     rgba(124, 156, 182, .35);  /* 星座连线 */
+  --yc-star-core:     #B9CCE0;  /* 普通星点 */
+  --yc-star-bright:   #DCE7F5;  /* 亮星 */
+  --yc-star-scatter:  rgba(124, 156, 182, .7);  /* 周围散星 */
+
+  /* 座位状态色（5 种标准术语，语义固定，深色主题只调亮度） */
+  --yc-status-free:   #3E8E7E;  /* 空闲 */
+  --yc-status-booked: #C99A2E;  /* 已预约 */
+  --yc-status-using:  #4A7FB5;  /* 使用中 */
+  --yc-status-hold:   #9A7BC0;  /* 临时保留 */
+  --yc-status-paused: #B45454;  /* 暂停使用 */
+
+  /* 状态色浅底 */
+  --yc-status-free-bg:   #E4F1EC;
+  --yc-status-booked-bg: #F7EED6;
+  --yc-status-using-bg:  #E3ECF5;
+  --yc-status-hold-bg:   #EFE8F6;
+  --yc-status-paused-bg: #F6E3E3;
+
+  /* 功能色（克制使用） */
+  --yc-success: #3E8E7E;
+  --yc-warning: #C99A2E;
+  --yc-error:   #B45454;
+  --yc-info:    #4A7FB5;
+
+  /* 尺寸与圆角 */
+  --yc-radius-sm: 8px;
+  --yc-radius:    14px;
+  --yc-radius-lg: 22px;
+  --yc-nav-h:     76px;
+  --yc-footer-h:  56px;
+  --yc-maxw:      1180px;
+  --yc-gap:       20px;
+
+  /* 字体 */
+  --yc-font: "宋体", "华文中宋", SimSun, "Songti SC", serif;
+  --yc-font-ui: "微软雅黑", "Microsoft YaHei", "PingFang SC", sans-serif;
+
+  /* 顶部导航：浅色深底，偏绿的松墨渐变 */
+  --yc-nav-grad:       linear-gradient(110deg, #2F6F5B, #245A46);
+  --yc-nav-fg:         #F4F8F6;
+  --yc-nav-fg-active:  #FFFFFF;
+  --yc-nav-underlay:   rgba(255, 255, 255, .12);
+  --yc-nav-divider:    rgba(255, 255, 255, .30);
+  --yc-nav-glow:       rgba(143, 191, 159, .62);
+  --yc-nav-glow-mid:   rgba(143, 191, 159, .28);
+  --yc-font-lisu:      "隶书", LiSu, SimLi, "华文隶书", STLiti, "宋体", SimSun, serif;
+}
+
+/* 深色 · 银河自习室 */
+:root[data-theme="dark"] {
+  --yc-bg:            #0B1730;
+  --yc-surface:       #122A4A;
+  --yc-surface-2:     #0E223E;
+  --yc-text:          #E6ECF5;
+  --yc-text-sub:      #9CB0C8;
+  --yc-text-faint:    #6F86A5;
+  --yc-primary:       #5FB6E8;  /* 星蓝 */
+  --yc-primary-2:     #8C7BE0;  /* 星粉紫 */
+  --yc-primary-soft:  #173A5E;
+  --yc-accent:        #E39BC8;
+  --yc-border:        #23406A;
+  --yc-border-strong: #34568A;
+  --yc-shadow:        0 6px 24px rgba(0, 0, 0, .30);
+  --yc-shadow-strong: 0 12px 36px rgba(0, 0, 0, .45);
+  --yc-overlay:       rgba(3, 10, 24, .72);
+
+  /* 首页专用：深色玻璃与白色星标边框；地图文字沿用浅色值 */
+  --yc-glass-bg:          rgba(18, 42, 74, .68);
+  --yc-glass-clear:       rgba(18, 42, 74, .34);  /* 深色强透明玻璃：可见银河星点 */
+  --yc-frame-stroke:      #FFFFFF;
+  --yc-map-paper:         #0E223E;
+
+  /* 层次扩展色 · 深色（深空的多重星云） */
+  --yc-deep:          #050E20;  /* 最深：深空 */
+  --yc-surface-3:     #173556;  /* 第三层表面：远星星云 */
+  --yc-accent-2:      #6AD4C4;  /* 第二点缀：星青 */
+  --yc-glow:          rgba(95, 182, 232, .14);  /* 星蓝光晕 */
+  --yc-border-glow:   #5FB6E8;
+  --yc-nebula-1:      rgba(140, 123, 224, .18);  /* 星云紫 */
+  --yc-nebula-2:      rgba(95, 182, 232, .12);  /* 星云蓝 */
+  --yc-nebula-3:      rgba(227, 155, 200, .10);  /* 星云粉 */
+
+  /* 星图配色 · 银河自习室 */
+  --yc-star-line:     rgba(150, 185, 235, .55);  /* 星座连线：星蓝半透明 */
+  --yc-star-core:     #CFE4FF;  /* 普通星点：淡星蓝 */
+  --yc-star-bright:   #FFFFFF;  /* 亮星：纯白 */
+  --yc-star-scatter:  rgba(205, 225, 255, .85);  /* 周围散星 */
+
+  --yc-status-free:   #5FD3B1;
+  --yc-status-booked: #F0C765;
+  --yc-status-using:  #6FB4F0;
+  --yc-status-hold:   #C4A3F0;
+  --yc-status-paused: #F08C8C;
+
+  --yc-status-free-bg:   #143A3A;
+  --yc-status-booked-bg: #3A3218;
+  --yc-status-using-bg:  #16324E;
+  --yc-status-hold-bg:   #2B2447;
+  --yc-status-paused-bg: #3E2028;
+
+  --yc-success: #5FD3B1;
+  --yc-warning: #F0C765;
+  --yc-error:   #F08C8C;
+  --yc-info:    #6FB4F0;
+  --yc-nav-glow:     rgba(95, 182, 232, .50);  /* 深色主题仅覆盖导航光色 */
+  --yc-nav-glow-mid: rgba(95, 182, 232, .22);
+  --yc-nav-divider:  rgba(156, 176, 200, .35);
+}
+
+/* 减少动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+  :root { --yc-motion: 0s; }
+}
+:root { --yc-motion: .22s; }

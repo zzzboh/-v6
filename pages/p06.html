@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云窗自习 · 自习社区</title>
+  <meta name="description" content="自习社区：座位推荐、环境评价、经验分享、失物招领与互助问答帖子流，支持发帖配图、星级评价、评论回复、点赞收藏与个人互动筛选。">
+  <script src="../js/intro-gate.js"></script>
+  <script>
+    try {
+      var t = localStorage.getItem('yc-theme');
+      document.documentElement.dataset.theme = t || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages/p06.css">
+</head>
+<body data-page="P06" data-base="../">
+  <div id="site-header"></div>
+
+  <main class="yc-main yc-container">
+    <div class="yc-page-head p06-head">
+      <div>
+        <h1>自习社区</h1>
+        <p>分享一扇好窗、一条真实评价 —— 座位推荐、环境评价、经验分享、失物招领与互助问答，都在这里慢慢盖楼。</p>
+      </div>
+      <span class="p06-head-seal" aria-hidden="true">社</span>
+    </div>
+
+    <div class="p06-layout">
+      <!-- P06-01 帖子列表 -->
+      <section data-block="P06-01" class="p06-feed" aria-label="帖子列表">
+        <div class="p06-feed-top">
+          <h2 class="p06-feed-title">帖子列表</h2>
+          <span class="p06-feed-count" id="p06-count"></span>
+          <div class="p06-sort" role="group" aria-label="排序方式">
+            <button type="button" data-sort="new" class="is-active">最新</button>
+            <button type="button" data-sort="heat">热度</button>
+          </div>
+        </div>
+        <div class="p06-chips" id="p06-chips" role="group" aria-label="帖子类型筛选"></div>
+        <div class="p06-charter">
+          <span class="p06-charter-seal" aria-hidden="true">约</span>
+          <p>「共享静美空间」倡议：人走桌净，随手带走书籍与垃圾；爱护公共设施，临时离座后按时返回确认；交谈压低音量，安静区保持安静。<a href="p04-01.html?tab=feedback">环境问题反馈 →</a></p>
+        </div>
+        <div class="p06-list" id="p06-list"></div>
+      </section>
+
+      <div class="p06-side p06-scroll">
+        <!-- P06-02 发帖按钮 -->
+        <section data-block="P06-02" class="yc-card p06-post-card" aria-label="发帖按钮">
+          <h2 class="yc-card-title">发帖</h2>
+          <p class="p06-side-desc">把靠窗的好座位、实测的环境与备考节奏写下来，下一位同学会少走弯路；遇到问题也可以直接发帖求教。</p>
+          <button type="button" class="yc-btn yc-btn--primary yc-btn--block p06-cta" id="p06-new-post">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+            发布新帖
+          </button>
+          <div class="p06-stats" id="p06-stats" aria-label="社区速览"></div>
+          <p class="yc-hint p06-side-note">发帖、点赞、收藏与评论保存在本机浏览器，刷新后仍在。</p>
+        </section>
+
+        <!-- 我的互动：点赞 / 收藏入口 -->
+        <section class="yc-card p06-mine-card" aria-label="我的互动">
+          <h2 class="yc-card-title">我的互动</h2>
+          <p class="p06-side-desc">点过赞、收藏过的帖子都收在这里，随时回看。</p>
+          <div class="p06-mine-acts" id="p06-mine-acts"></div>
+        </section>
+
+        <!-- P06-03 评价发布入口 -->
+        <section data-block="P06-03" class="yc-card p06-review-card" aria-label="评价发布入口">
+          <h2 class="yc-card-title">座位评价</h2>
+          <p class="p06-side-desc">对座位的设施、安静度与照明打 1–5 星，评价会同步为一条环境评价帖。</p>
+          <button type="button" class="yc-btn yc-btn--block p06-cta" id="p06-new-review">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+            写座位评价
+          </button>
+          <div class="p06-myrev-head">我的评价 <strong id="p06-rev-count">0</strong> 条</div>
+          <div class="p06-rev-list p06-scroll" id="p06-rev-list"></div>
+        </section>
+      </div>
+
+      <!-- P06-04 评论互动区（打开帖子时移入该帖卡片下方） -->
+      <section data-block="P06-04" class="p06-comments" id="p06-comments" hidden aria-label="评论互动区"></section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../data/spaces.data.js"></script>
+  <script src="../data/seats.data.js"></script>
+  <script src="../data/notices.data.js"></script>
+  <script src="../data/posts.data.js"></script>
+  <script src="../data/tasks.data.js"></script>
+  <script src="../data/credits-rules.data.js"></script>
+  <script src="../js/core.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/pages/p06.js"></script>
+</body>
+</html>
